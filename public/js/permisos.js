@@ -33,6 +33,10 @@ $(document).ready(function() {
     });
     listar();
 
+    $('a[data-toggle="tab"]').on('click', function() {
+        actualizarBotonesNuevo($(this).attr('href'));
+    });
+
     $('#abrirModal').on('click', function() {
         $('#nombre').val('').prop('disabled', false);
         $('#guardar').prop('disabled', false);
@@ -46,7 +50,17 @@ $(document).ready(function() {
             $('a[href="' + pestaña + '"]').tab('show');
         }
     }
+    var pestañaInicial = window.location.hash === '#tabTiposPersonal'
+        ? '#tabTiposPersonal'
+        : '#tab_productos';
+    actualizarBotonesNuevo(pestañaInicial);
 });
+
+function actualizarBotonesNuevo(pestaña) {
+    var mostrarNuevoRol = pestaña === '#tab_productos';
+    $('#abrirModal').toggle(mostrarNuevoRol);
+    $('#btnNuevoTipoPersonal').toggle(!mostrarNuevoRol);
+}
 
 // FASE 1: Listado de roles
 function listar() {

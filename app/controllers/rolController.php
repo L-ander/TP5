@@ -73,6 +73,9 @@
             if ($nombre === '' || $this->longitudTexto($nombre) > 20) {
                 return $this->jsonResponse(['success' => false, 'msj' => 'El nombre es obligatorio y no debe exceder 20 caracteres.'], 400);
             }
+            if ($this->nombreRolExiste($nombre)) {
+                return $this->jsonResponse(['success' => false, 'msj' => 'Ya existe un rol con ese nombre.'], 400);
+            }
             $rol = new rolModel();
             $rol->setNombre($nombre);
             return $this->responder($rol->crear());
@@ -93,6 +96,9 @@
             if ($respuesta !== null) {
                 return $respuesta;
             }
+            if ($this->nombreRolExiste($nombre, (int)$id)) {
+                return $this->jsonResponse(['success' => false, 'msj' => 'Ya existe un rol con ese nombre.'], 400);
+            }
 
             $rol = new rolModel();
             $rol->setId((int)$id);
@@ -110,9 +116,19 @@
             if ($respuesta !== null) {
                 return $respuesta;
             }
+            if ((int)$id === 1) {
+                return $this->jsonResponse(['success' => false, 'msj' => 'El rol administrador no se puede eliminar.'], 409);
+            }
 
             $rol = new rolModel();
             $rol->setId((int)$id);
+            $enUso = $rol->tieneUsuarios();
+            if (empty($enUso['success'])) {
+                return $this->jsonResponse(['success' => false, 'msj' => 'No se pudo validar el uso del rol.'], 500);
+            }
+            if (!empty($enUso['existe'])) {
+                return $this->jsonResponse(['success' => false, 'msj' => 'No se puede eliminar: hay usuarios con este rol.'], 409);
+            }
             return $this->responder($rol->eliminar());
         }
 
@@ -179,6 +195,24 @@
             $rol = new rolModel();
             $rol->setId((int)$idRol);
             return $this->responder($rol->guardarPermisosRol($modulosValidados));
+        }
+
+        private function nombreRolExiste($nombre, $idExcluir = null) {
+            $resultado = (new rolModel())->listar();
+            if (empty($resultado['success'])) {
+                return false;
+            }
+
+            foreach ($resultado['datos'] as $rol) {
+                if ($idExcluir !== null && (int)$rol['id'] === (int)$idExcluir) {
+                    continue;
+                }
+                if (strcasecmp(trim((string)$rol['nombre']), $nombre) === 0) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private function validarRolExistente($id) {

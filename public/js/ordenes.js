@@ -234,7 +234,9 @@ class OrdenesApp {
 
     formatearDinero(valor) {
         if (valor === null || valor === undefined || valor === '') return '$0';
-        return '$' + String(valor).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+        return '$' + String(valor)
+            .replace(Validaciones.expresiones.cerosDecimalesFinales, '$1')
+            .replace(Validaciones.expresiones.puntoFinal, '');
     }
 
     escapeHtml(valor) {

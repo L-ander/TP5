@@ -11,6 +11,10 @@
         public function setNombre($nombre) { $this->nombre = $nombre; }
         public function setContenido($contenido) { $this->contenido = $contenido; }
         public function setIdSubcategoria($id_subcategoria) { $this->id_subcategoria = $id_subcategoria; }
+        public function getId() { return $this->id; }
+        public function getNombre() { return $this->nombre; }
+        public function getContenido() { return $this->contenido; }
+        public function getIdSubcategoria() { return $this->id_subcategoria; }
 
         public function listarPresentaciones() {
             try {
@@ -38,8 +42,7 @@
 
         public function registroExiste($tabla, $id) {
             $tablasPermitidas = array('presentacion', 'linea_producto', 'subcategoria');
-            if (!in_array($tabla, $tablasPermitidas, true) ||
-                filter_var($id, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1))) === false) {
+            if (!in_array($tabla, $tablasPermitidas, true)) {
                 return array('success' => false);
             }
 
@@ -56,7 +59,7 @@
             try {
                 $sql = "INSERT INTO presentacion (contenido) VALUES (:contenido)";
                 $stmt = parent::conectar()->prepare($sql);
-                $stmt->bindParam(":contenido", $this->contenido, PDO::PARAM_STR);
+                $stmt->bindValue(":contenido", $this->getContenido(), PDO::PARAM_STR);
                 $stmt->execute();
                 return array('success' => true);
             } catch (Exception $e) {
@@ -68,8 +71,8 @@
             try {
                 $sql = "UPDATE presentacion SET contenido = :contenido WHERE id = :id";
                 $stmt = parent::conectar()->prepare($sql);
-                $stmt->bindParam(":contenido", $this->contenido, PDO::PARAM_STR);
-                $stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+                $stmt->bindValue(":contenido", $this->getContenido(), PDO::PARAM_STR);
+                $stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
                 $stmt->execute();
                 return array('success' => true);
             } catch (Exception $e) {
@@ -81,8 +84,8 @@
             try {
                 $sql = "INSERT INTO linea_producto (nombre, id_subcategoria) VALUES (:nombre, :id_subcategoria)";
                 $stmt = parent::conectar()->prepare($sql);
-                $stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
-                $stmt->bindParam(":id_subcategoria", $this->id_subcategoria, PDO::PARAM_INT);
+                $stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+                $stmt->bindValue(":id_subcategoria", $this->getIdSubcategoria(), PDO::PARAM_INT);
                 $stmt->execute();
                 return array('success' => true);
             } catch (Exception $e) {
@@ -94,9 +97,9 @@
             try {
                 $sql = "UPDATE linea_producto SET nombre = :nombre, id_subcategoria = :id_subcategoria WHERE id = :id";
                 $stmt = parent::conectar()->prepare($sql);
-                $stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
-                $stmt->bindParam(":id_subcategoria", $this->id_subcategoria, PDO::PARAM_INT);
-                $stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+                $stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+                $stmt->bindValue(":id_subcategoria", $this->getIdSubcategoria(), PDO::PARAM_INT);
+                $stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
                 $stmt->execute();
                 return array('success' => true);
             } catch (Exception $e) {

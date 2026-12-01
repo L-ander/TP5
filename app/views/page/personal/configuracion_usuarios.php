@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <link rel="stylesheet" href="public/css/personal.css">
 <style>
     .config-tabs { margin-bottom: 20px; }
@@ -98,7 +98,7 @@
                         <div role="tabpanel" class="tab-pane fade" id="tabTiposPersonal">
                             <div style="margin-bottom: 15px;">
                                 <button type="button" class="btn btn-success waves-effect" id="btnNuevoTipoPersonal">
-                                    <i class="material-icons">add</i> NUEVO CARGO
+                                    <i class="material-icons">add</i> Nuevo cargo
                                 </button>
                             </div>
                             <div class="table-responsive">
@@ -180,4 +180,5 @@
 
 <?php include 'app/views/page/personal/modal_tipo_personal.php'; ?>
 
-<script src="public/js/configuracion_usuarios.js"></script>
+<script src="public/js/validaciones.js?v=2"></script>
+<script src="public/js/configuracion_usuarios.js?v=2"></script>

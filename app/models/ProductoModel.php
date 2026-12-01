@@ -48,7 +48,7 @@
 			try {
 				$sql = "SELECT id FROM producto WHERE nombre = :nombre LIMIT 1";
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
+				$stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
 				$stmt->execute();
 
 				return array('success' => true, 'existe' => $stmt->fetchColumn() !== false);
@@ -58,35 +58,35 @@
 		}
 
 		public function consultar() {
-			try {
-				$sql = "SELECT p.id AS id, p.nombre AS nombre, p.id_linea AS id_linea, p.presentacion AS presentacion, p.id_medida AS id_medida, 
-						lp.nombre AS nombre_linea, pr.contenido AS nombre_presentacion, u.medida AS nombre_medida, p.precio AS precio
-						FROM producto p
-						JOIN linea_producto lp ON p.id_linea = lp.id
-						JOIN presentacion pr ON p.presentacion = pr.id
-						JOIN unidad_medida u ON p.id_medida = u.id
-						WHERE p.id = :id";
+    try {
+        $sql = "SELECT p.id AS id, p.nombre AS nombre, p.id_linea AS id_linea, p.presentacion AS presentacion, p.id_medida AS id_medida, 
+                lp.nombre AS nombre_linea, pr.contenido AS nombre_presentacion, u.medida AS nombre_medida, p.precio AS precio
+                FROM producto p
+                JOIN linea_producto lp ON p.id_linea = lp.id
+                JOIN presentacion pr ON p.presentacion = pr.id
+                JOIN unidad_medida u ON p.id_medida = u.id
+                WHERE p.id = :id";
 
-				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
-				$stmt->execute();
-				$data = $stmt->fetchAll(PDO::FETCH_ASSOC); 
-				return array('success' => true, 'datos' => $data);
-			} catch (Exception $e) {
-				return array('success' => false, 'error' => $e->getMessage());
-			}
-		}
+        $stmt = parent::conectar()->prepare($sql);
+        $stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
+        $stmt->execute();
+        $data = $stmt->fetchAll(PDO::FETCH_ASSOC); 
+        return array('success' => true, 'datos' => $data);
+    } catch (Exception $e) {
+        return array('success' => false, 'error' => $e->getMessage());
+    }
+}
 
 		// FASE 3: Alta de producto
 		public function crear() {
 			try {
 				$sql = "INSERT INTO producto (nombre, id_linea, presentacion, id_medida, precio) VALUES (:nombre, :id_linea, :presentacion, :id_medida, :precio)";
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
-				$stmt->bindParam(":id_linea", $this->id_linea, PDO::PARAM_INT);
-				$stmt->bindParam(":presentacion", $this->presentacion, PDO::PARAM_INT);
-				$stmt->bindParam(":id_medida", $this->id_medida, PDO::PARAM_INT);
-				$stmt->bindParam(":precio", $this->precio, PDO::PARAM_STR);
+				$stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+				$stmt->bindValue(":id_linea", $this->getLinea(), PDO::PARAM_INT);
+				$stmt->bindValue(":presentacion", $this->getPresentacion(), PDO::PARAM_INT);
+				$stmt->bindValue(":id_medida", $this->getMedida(), PDO::PARAM_INT);
+				$stmt->bindValue(":precio", $this->getPrecio(), PDO::PARAM_STR);
 				$stmt->execute();
 				return array('success' => true);
 			} catch (Exception $e) {
@@ -136,12 +136,12 @@
 			try {
 				$sql = "UPDATE producto SET nombre = :nombre, id_linea = :id_linea, presentacion = :presentacion, id_medida = :id_medida, precio = :precio WHERE id = :id";
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
-				$stmt->bindParam(":id_linea", $this->id_linea, PDO::PARAM_INT);
-				$stmt->bindParam(":presentacion", $this->presentacion, PDO::PARAM_INT);
-				$stmt->bindParam(":id_medida", $this->id_medida, PDO::PARAM_INT);
-				$stmt->bindParam(":precio", $this->precio, PDO::PARAM_STR);
-				$stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+				$stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+				$stmt->bindValue(":id_linea", $this->getLinea(), PDO::PARAM_INT);
+				$stmt->bindValue(":presentacion", $this->getPresentacion(), PDO::PARAM_INT);
+				$stmt->bindValue(":id_medida", $this->getMedida(), PDO::PARAM_INT);
+				$stmt->bindValue(":precio", $this->getPrecio(), PDO::PARAM_STR);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
 				$stmt->execute();
 				return array('success' => true);
 			} catch (Exception $e) {
@@ -153,7 +153,7 @@
 			try {
 				$sql = "SELECT 1 FROM detalle_pedido WHERE id_producto = :id LIMIT 1";
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
 				$stmt->execute();
 
 				if ($stmt->fetchColumn()) {
@@ -162,7 +162,7 @@
 
 				$sql = "DELETE FROM producto WHERE id = :id";
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
 				$stmt->execute();
 				return array('success' => true);
 			} catch (Exception $e) {

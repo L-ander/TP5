@@ -76,7 +76,7 @@ $(document).ready(function () {
                         : '<span class="label bg-grey">Sin Cargo</span>';
 
                     let botones = `
-                        <button class="btn btn-warning btn-xs waves-effect js-editar-personal" title="Editar" data-personal='${JSON.stringify(p).replace(/'/g, "'")}'>
+                        <button class="btn btn-warning btn-xs waves-effect js-editar-personal" title="Editar" data-personal='${JSON.stringify(p).replace(Validaciones.expresiones.apostrofeGlobal, "'")}'>
                             <i class="material-icons">edit</i>
                         </button>
                         <button class="btn btn-danger btn-xs waves-effect js-eliminar-personal" title="Eliminar" data-id="${p.id}" data-nombre="${p.nombre}" data-cedula="${p.cedula}">
@@ -143,7 +143,7 @@ $(document).ready(function () {
                 let valor = $(this).val();
 
                 if (id === 'cedula' || id === 'telefono') {
-                    const sinEspacios = valor.replace(/\s+/g, '');
+                    const sinEspacios = valor.replace(Validaciones.expresiones.espaciosGlobales, '');
                     if (valor !== sinEspacios) {
                         $(this).val(sinEspacios);
                         valor = sinEspacios;
@@ -157,8 +157,8 @@ $(document).ready(function () {
                     }
                 } else {
                     const espaciosInvalidos = (id === 'cedula' || id === 'telefono')
-                        ? /\s/.test(valor)
-                        : /^\s|\s$|\s{2,}/.test(valor);
+                        ? Validaciones.expresiones.espacio.test(valor)
+                        : Validaciones.expresiones.espaciosInvalidos.test(valor);
 
                     estadoFormulario[id] = !espaciosInvalidos && Validaciones[id](valor);
                     window.toggleError(this, estadoFormulario[id], `error-${id}`);

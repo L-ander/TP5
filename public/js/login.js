@@ -5,8 +5,6 @@ $(document).ready(function () {
     const $continuar = $('#Continuar');
     const $ingresar = $('#Ingresar');
 
-    const regexUsuario = /^[a-zA-Z0-9_]{4,15}$/;
-
     function limpiarError() {
 
         $('#loginErrorUsuario, #loginErrorPassword').text('').slideUp(200);
@@ -44,7 +42,7 @@ $(document).ready(function () {
             mostrarError('Escribe tu usuario para continuar.', 'usuario');
             return;
         }
-        if (!regexUsuario.test(usuario)) {
+        if (!Validaciones.username(usuario)) {
             mostrarError('El usuario debe tener entre 4 y 15 caracteres.', 'usuario');
             return;
         }
@@ -153,7 +151,7 @@ $(document).ready(function () {
         if (valor === '') {
             $continuar.prop('disabled', true);
             if (esBlur) mostrarError('El usuario no puede estar vacío.', 'usuario', false);
-        } else if (!regexUsuario.test(valor)) {
+        } else if (!Validaciones.username(valor)) {
             $continuar.prop('disabled', true);
             // Avisar sutilmente que el formato no es válido sin atrapar el foco
             mostrarError('Debe tener entre 4 y 15 caracteres (sin espacios).', 'usuario', false);

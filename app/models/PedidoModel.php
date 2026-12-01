@@ -7,17 +7,64 @@ class PedidoModel extends Conexion {
     private $id_vendedor;
     private $fecha;
     private $detalle = [];
+    private $ids_productos = [];
+    private $id_estatus;
 
-    public function setId($id) { $this->id = $id; }
-    public function getId() { return $this->id; }
-    public function setCliente($id_cliente) { $this->id_cliente = $id_cliente; }
-    public function getCliente() { return $this->id_cliente; }
-    public function setVendedor($id_vendedor) { $this->id_vendedor = $id_vendedor; }
-    public function getVendedor() { return $this->id_vendedor; }
-    public function setFecha($fecha) { $this->fecha = $fecha; }
-    public function getFecha() { return $this->fecha; }
-    public function setDetalle($detalle) { $this->detalle = $detalle; }
-    public function getDetalle() { return $this->detalle; }
+    public function setId($id) {
+        $this->id = $id;
+    }
+
+    public function getId() {
+        return $this->id;
+    }
+
+    public function setCliente($id_cliente) {
+        $this->id_cliente = $id_cliente;
+    }
+
+    public function getCliente() {
+        return $this->id_cliente;
+    }
+
+    public function setVendedor($id_vendedor) {
+        $this->id_vendedor = $id_vendedor;
+    }
+
+    public function getVendedor() {
+        return $this->id_vendedor;
+    }
+
+    public function setFecha($fecha) {
+        $this->fecha = $fecha;
+    }
+
+    public function getFecha() {
+        return $this->fecha;
+    }
+
+    public function setDetalle($detalle) {
+        $this->detalle = $detalle;
+    }
+
+    public function getDetalle() {
+        return $this->detalle;
+    }
+
+    public function setIdsProductos($idsProductos) {
+        $this->ids_productos = $idsProductos;
+    }
+
+    public function getIdsProductos() {
+        return $this->ids_productos;
+    }
+
+    public function setEstatus($id_estatus) {
+        $this->id_estatus = $id_estatus;
+    }
+
+    public function getEstatus() {
+        return $this->id_estatus;
+    }
 
     // -------------------------------------------------------------------------------------------------
     // listar
@@ -27,9 +74,11 @@ class PedidoModel extends Conexion {
             $conexion = parent::conectar();
 
             $stmt = $conexion->prepare(
-                "SELECT p.id, p.fecha, p.total, p.id_cliente, p.id_vendedor, p.id_estatus,
+                "SELECT p.id, p.fecha, p.fecha_entrega, p.total, p.id_cliente, p.id_vendedor, p.id_estatus,
                         COALESCE(c.nombre, '') AS cliente,
                         COALESCE(u.nombre, '') AS vendedor,
+                        COALESCE(NULLIF(TRIM(CONCAT(COALESCE(c.nombre, ''), ' ', COALESCE(c.apellido, ''))), ''), 'No disponible') AS cliente_completo,
+                        COALESCE(NULLIF(TRIM(CONCAT(COALESCE(u.nombre, ''), ' ', COALESCE(u.apellido, ''))), ''), 'No disponible') AS vendedor_completo,
                         COALESCE(e.nombre, 'Pendiente') AS estatus,
                         COUNT(dp.id) AS productos
                  FROM pedido p
@@ -37,13 +86,110 @@ class PedidoModel extends Conexion {
                  LEFT JOIN personal u ON p.id_vendedor = u.id
                  LEFT JOIN estatus e ON p.id_estatus = e.id
                  LEFT JOIN detalle_pedido dp ON dp.id_pedido = p.id
-                 GROUP BY p.id, p.fecha, p.total, p.id_cliente, p.id_vendedor, p.id_estatus, c.nombre, u.nombre, e.nombre
+                 GROUP BY p.id, p.fecha, p.fecha_entrega, p.total, p.id_cliente, p.id_vendedor, p.id_estatus,
+                          c.nombre, c.apellido, u.nombre, u.apellido, e.nombre
                  ORDER BY p.id DESC"
             );
             $stmt->execute();
             return array('success' => true, 'datos' => $stmt->fetchAll(PDO::FETCH_ASSOC));
         } catch (Exception $e) {
             return array('success' => false, 'error' => $e->getMessage());
+        }
+    }
+
+    public function listarOrdenesServidor($draw, $start, $length, $searchValue, $orderColumn, $orderDirection) {
+        try {
+            $conexion = parent::conectar();
+
+            $stmtTotal = $conexion->query("SELECT COUNT(*) AS total FROM pedido");
+            $totalData = (int)$stmtTotal->fetch(PDO::FETCH_ASSOC)['total'];
+
+            $where = '';
+            $params = [];
+            if ($searchValue !== '') {
+                $where = " WHERE
+                    CAST(p.id AS CHAR) LIKE :search1
+                    OR COALESCE(c.nombre, '') LIKE :search2
+                    OR COALESCE(u.nombre, '') LIKE :search3
+                    OR CAST(p.fecha AS CHAR) LIKE :search4
+                    OR CAST(p.total AS CHAR) LIKE :search5
+                    OR COALESCE(e.nombre, '') LIKE :search6";
+                for ($indice = 1; $indice <= 6; $indice++) {
+                    $params[':search' . $indice] = '%' . $searchValue . '%';
+                }
+            }
+
+            $from = " FROM pedido p
+                LEFT JOIN cliente c ON p.id_cliente = c.id
+                LEFT JOIN personal u ON p.id_vendedor = u.id
+                LEFT JOIN estatus e ON p.id_estatus = e.id";
+
+            $stmtFiltered = $conexion->prepare(
+                "SELECT COUNT(DISTINCT p.id) AS total" . $from . $where
+            );
+            foreach ($params as $clave => $valor) {
+                $stmtFiltered->bindValue($clave, $valor, PDO::PARAM_STR);
+            }
+            $stmtFiltered->execute();
+            $totalFiltered = (int)$stmtFiltered->fetch(PDO::FETCH_ASSOC)['total'];
+
+            $columnasOrden = [
+                0 => 'p.id',
+                1 => 'c.nombre',
+                2 => 'u.nombre',
+                3 => 'p.fecha',
+                4 => 'COUNT(dp.id)',
+                5 => 'p.total',
+                6 => 'e.nombre'
+            ];
+            $columnaOrden = isset($columnasOrden[$orderColumn])
+                ? $columnasOrden[$orderColumn]
+                : 'p.id';
+            $direccionOrden = strtoupper($orderDirection) === 'ASC' ? 'ASC' : 'DESC';
+
+            $sql = "SELECT p.id, p.fecha, p.fecha_entrega, p.total, p.id_cliente, p.id_vendedor, p.id_estatus,
+                           COALESCE(c.nombre, '') AS cliente,
+                           COALESCE(u.nombre, '') AS vendedor,
+                           COALESCE(NULLIF(TRIM(CONCAT(COALESCE(c.nombre, ''), ' ', COALESCE(c.apellido, ''))), ''), 'No disponible') AS cliente_completo,
+                           COALESCE(NULLIF(TRIM(CONCAT(COALESCE(u.nombre, ''), ' ', COALESCE(u.apellido, ''))), ''), 'No disponible') AS vendedor_completo,
+                           COALESCE(e.nombre, 'Pendiente') AS estatus,
+                           COUNT(dp.id) AS productos
+                    " . $from . "
+                    LEFT JOIN detalle_pedido dp ON dp.id_pedido = p.id
+                    " . $where . "
+                    GROUP BY p.id, p.fecha, p.fecha_entrega, p.total, p.id_cliente, p.id_vendedor, p.id_estatus,
+                             c.nombre, c.apellido, u.nombre, u.apellido, e.nombre
+                    ORDER BY " . $columnaOrden . " " . $direccionOrden;
+
+            $stmt = $conexion->prepare($sql);
+            foreach ($params as $clave => $valor) {
+                $stmt->bindValue($clave, $valor, PDO::PARAM_STR);
+            }
+
+            if ($length != -1) {
+                $sql .= " LIMIT :length OFFSET :start";
+                $stmt = $conexion->prepare($sql);
+                foreach ($params as $clave => $valor) {
+                    $stmt->bindValue($clave, $valor, PDO::PARAM_STR);
+                }
+                $stmt->bindValue(':length', $length, PDO::PARAM_INT);
+                $stmt->bindValue(':start', $start, PDO::PARAM_INT);
+            }
+
+            $stmt->execute();
+            $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            return [
+                'success' => true,
+                'datos' => [
+                    'draw' => intval($draw),
+                    'recordsTotal' => $totalData,
+                    'recordsFiltered' => $totalFiltered,
+                    'data' => $data
+                ]
+            ];
+        } catch (Exception $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
         }
     }
 
@@ -73,6 +219,7 @@ class PedidoModel extends Conexion {
     public function listarDetalle($idOrden) {
         try {
             $conexion = parent::conectar();
+            $this->setId($idOrden);
 
             $stmt = $conexion->prepare(
                 "SELECT dp.id, dp.id_pedido, dp.id_producto, dp.cantidad, dp.precio_unitario,
@@ -87,7 +234,7 @@ class PedidoModel extends Conexion {
                  WHERE dp.id_pedido = :id_pedido
                  ORDER BY dp.id ASC"
             );
-            $stmt->bindParam(':id_pedido', $idOrden, PDO::PARAM_INT);
+            $stmt->bindValue(':id_pedido', $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true, 'datos' => $stmt->fetchAll(PDO::FETCH_ASSOC));
         } catch (Exception $e) {
@@ -101,8 +248,9 @@ class PedidoModel extends Conexion {
     public function obtenerPedido($idPedido) {
         try {
             $conexion = parent::conectar();
+            $this->setId($idPedido);
             $stmt = $conexion->prepare("SELECT id, id_estatus FROM pedido WHERE id = :id");
-            $stmt->bindValue(':id', $idPedido, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
 
             return array('success' => true, 'datos' => $stmt->fetch(PDO::FETCH_ASSOC));
@@ -114,26 +262,30 @@ class PedidoModel extends Conexion {
     public function obtenerDatosPedido($idPedido, $idCliente, $idVendedor, $idsProductos) {
         try {
             $conexion = parent::conectar();
+            $this->setId($idPedido);
+            $this->setCliente($idCliente);
+            $this->setVendedor($idVendedor);
+            $this->setIdsProductos($idsProductos);
 
             $pedido = $conexion->prepare("SELECT id, id_estatus FROM pedido WHERE id = :id");
-            $pedido->bindValue(':id', $idPedido, PDO::PARAM_INT);
+            $pedido->bindValue(':id', $this->getId(), PDO::PARAM_INT);
             $pedido->execute();
 
             $cliente = $conexion->prepare("SELECT id FROM cliente WHERE id = :id");
-            $cliente->bindValue(':id', $idCliente, PDO::PARAM_INT);
+            $cliente->bindValue(':id', $this->getCliente(), PDO::PARAM_INT);
             $cliente->execute();
 
             $vendedor = $conexion->prepare("SELECT id FROM personal WHERE id = :id");
-            $vendedor->bindValue(':id', $idVendedor, PDO::PARAM_INT);
+            $vendedor->bindValue(':id', $this->getVendedor(), PDO::PARAM_INT);
             $vendedor->execute();
 
-            $marcadores = $idsProductos
-                ? implode(', ', array_fill(0, count($idsProductos), '?'))
+            $marcadores = $this->getIdsProductos()
+                ? implode(', ', array_fill(0, count($this->getIdsProductos()), '?'))
                 : 'NULL';
             $productos = $conexion->prepare(
                 "SELECT id, precio FROM producto WHERE id IN (" . $marcadores . ")"
             );
-            foreach (array_values($idsProductos) as $indice => $idProducto) {
+            foreach ($this->getIdsProductos() as $indice => $idProducto) {
                 $productos->bindValue($indice + 1, $idProducto, PDO::PARAM_INT);
             }
             $productos->execute();
@@ -155,8 +307,11 @@ class PedidoModel extends Conexion {
     public function guardarPedido() {
         try {
             $conexion = parent::conectar();
-            $idPedido = (int)$this->id;
-            $fecha = $this->fecha;
+            $idPedido = $this->getId();
+            $idCliente = $this->getCliente();
+            $idVendedor = $this->getVendedor();
+            $fecha = $this->getFecha();
+            $detalle = $this->getDetalle();
 
             $conexion->beginTransaction();
 
@@ -164,10 +319,10 @@ class PedidoModel extends Conexion {
                 $sql = "UPDATE pedido SET id_cliente = :id_cliente, id_vendedor = :id_vendedor,
                         fecha = :fecha WHERE id = :id";
                 $stmt = $conexion->prepare($sql);
-                $stmt->bindValue(':id_cliente', $this->id_cliente, PDO::PARAM_INT);
-                $stmt->bindValue(':id_vendedor', $this->id_vendedor, PDO::PARAM_INT);
-                $stmt->bindValue(':fecha', $fecha, PDO::PARAM_STR);
-                $stmt->bindValue(':id', $idPedido, PDO::PARAM_INT);
+                $stmt->bindParam(':id_cliente', $idCliente, PDO::PARAM_INT);
+                $stmt->bindParam(':id_vendedor', $idVendedor, PDO::PARAM_INT);
+                $stmt->bindParam(':fecha', $fecha, PDO::PARAM_STR);
+                $stmt->bindParam(':id', $idPedido, PDO::PARAM_INT);
                 $ok = $stmt->execute();
             } else {
                 $sql = "INSERT INTO pedido (id_cliente, id_vendedor, fecha, total, id_estatus)
@@ -175,13 +330,14 @@ class PedidoModel extends Conexion {
                 $stmt = $conexion->prepare($sql);
                 $totalInicial = 0;
                 $estatus = 1;
-                $stmt->bindValue(':id_cliente', $this->id_cliente, PDO::PARAM_INT);
-                $stmt->bindValue(':id_vendedor', $this->id_vendedor, PDO::PARAM_INT);
-                $stmt->bindValue(':fecha', $fecha, PDO::PARAM_STR);
-                $stmt->bindValue(':total', $totalInicial, PDO::PARAM_INT);
-                $stmt->bindValue(':id_estatus', $estatus, PDO::PARAM_INT);
+                $stmt->bindParam(':id_cliente', $idCliente, PDO::PARAM_INT);
+                $stmt->bindParam(':id_vendedor', $idVendedor, PDO::PARAM_INT);
+                $stmt->bindParam(':fecha', $fecha, PDO::PARAM_STR);
+                $stmt->bindParam(':total', $totalInicial, PDO::PARAM_INT);
+                $stmt->bindParam(':id_estatus', $estatus, PDO::PARAM_INT);
                 $ok = $stmt->execute();
-                $idPedido = (int)$conexion->lastInsertId();
+                $this->setId($conexion->lastInsertId());
+                $idPedido = $this->getId();
             }
 
             if (!$ok) {
@@ -189,10 +345,10 @@ class PedidoModel extends Conexion {
             }
 
             $borrarDetalle = $conexion->prepare("DELETE FROM detalle_pedido WHERE id_pedido = :id_pedido");
-            $borrarDetalle->bindValue(':id_pedido', $idPedido, PDO::PARAM_INT);
+            $borrarDetalle->bindParam(':id_pedido', $idPedido, PDO::PARAM_INT);
             $borrarDetalle->execute();
 
-            foreach ($this->detalle as $item) {
+            foreach ($detalle as $item) {
                 $idProducto = $item['id_producto'];
                 $cantidad = $item['cantidad'];
                 $precio = $item['precio_unitario'];
@@ -200,10 +356,10 @@ class PedidoModel extends Conexion {
                 $sql = "INSERT INTO detalle_pedido (id_pedido, id_producto, cantidad, precio_unitario)
                     VALUES (:id_pedido, :id_producto, :cantidad, :precio_unitario)";
                 $stmt = $conexion->prepare($sql);
-                $stmt->bindValue(':id_pedido', $idPedido, PDO::PARAM_INT);
-                $stmt->bindValue(':id_producto', $idProducto, PDO::PARAM_INT);
-                $stmt->bindValue(':cantidad', $cantidad, PDO::PARAM_INT);
-                $stmt->bindValue(':precio_unitario', $precio);
+                $stmt->bindParam(':id_pedido', $idPedido, PDO::PARAM_INT);
+                $stmt->bindParam(':id_producto', $idProducto, PDO::PARAM_INT);
+                $stmt->bindParam(':cantidad', $cantidad, PDO::PARAM_INT);
+                $stmt->bindParam(':precio_unitario', $precio, PDO::PARAM_STR);
                 $stmt->execute();
             }
 
@@ -216,8 +372,8 @@ class PedidoModel extends Conexion {
                  )
                  WHERE id = :id"
             );
-            $actualizarTotal->bindValue(':id_pedido', $idPedido, PDO::PARAM_INT);
-            $actualizarTotal->bindValue(':id', $idPedido, PDO::PARAM_INT);
+            $actualizarTotal->bindParam(':id_pedido', $idPedido, PDO::PARAM_INT);
+            $actualizarTotal->bindParam(':id', $idPedido, PDO::PARAM_INT);
             $actualizarTotal->execute();
             $conexion->commit();
             return array('success' => true, 'datos' => array('id' => $idPedido));
@@ -232,19 +388,48 @@ class PedidoModel extends Conexion {
     // -------------------------------------------------------------------------------------------------
     // cambiar estatus
     // -------------------------------------------------------------------------------------------------
-    public function cambiarEstatusPedido($idPedido, $idEstatus) {
+    public function cambiarEstatusPedido($idPedido, $idEstatus, $fechaEntrega) {
         try {
             $conexion = parent::conectar();
+            $this->setId($idPedido);
+            $this->setEstatus($idEstatus);
+
+            $conexion->beginTransaction();
             $stmt = $conexion->prepare(
-                "UPDATE pedido SET id_estatus = :id_estatus
+                "UPDATE pedido SET id_estatus = :id_estatus, fecha_entrega = :fecha_entrega
                  WHERE id = :id AND id_estatus = 1"
             );
-            $stmt->bindParam(':id_estatus', $idEstatus, PDO::PARAM_INT);
-            $stmt->bindParam(':id', $idPedido, PDO::PARAM_INT);
+            $stmt->bindValue(':id_estatus', $this->getEstatus(), PDO::PARAM_INT);
+            if ($fechaEntrega === null) {
+                $stmt->bindValue(':fecha_entrega', null, PDO::PARAM_NULL);
+            } else {
+                $stmt->bindValue(':fecha_entrega', $fechaEntrega, PDO::PARAM_STR);
+            }
+            $stmt->bindValue(':id', $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
 
-            return array('success' => true, 'filasAfectadas' => $stmt->rowCount());
+            $filasAfectadas = $stmt->rowCount();
+            if ($filasAfectadas !== 1) {
+                $conexion->rollBack();
+                return array('success' => true, 'filasAfectadas' => $filasAfectadas);
+            }
+
+            if ($this->getEstatus() === 2) {
+                $stmtFecha = $conexion->prepare(
+                    "UPDATE pedido SET fecha_entrega = :fecha_entrega
+                     WHERE id = :id AND id_estatus = 2"
+                );
+                $stmtFecha->bindValue(':fecha_entrega', $fechaEntrega, PDO::PARAM_STR);
+                $stmtFecha->bindValue(':id', $this->getId(), PDO::PARAM_INT);
+                $stmtFecha->execute();
+            }
+
+            $conexion->commit();
+            return array('success' => true, 'filasAfectadas' => $filasAfectadas);
         } catch (Exception $e) {
+            if (isset($conexion) && $conexion && $conexion->inTransaction()) {
+                $conexion->rollBack();
+            }
             return array('success' => false, 'error' => $e->getMessage());
         }
     }
@@ -255,12 +440,14 @@ class PedidoModel extends Conexion {
     public function eliminarPedido($idPedido) {
         try {
             $conexion = parent::conectar();
+            $this->setId($idPedido);
+
             $conexion->beginTransaction();
             $detalle = $conexion->prepare("DELETE FROM detalle_pedido WHERE id_pedido = :id_pedido");
-            $detalle->bindParam(':id_pedido', $idPedido, PDO::PARAM_INT);
+            $detalle->bindValue(':id_pedido', $this->getId(), PDO::PARAM_INT);
             $detalle->execute();
             $stmt = $conexion->prepare("DELETE FROM pedido WHERE id = :id");
-            $stmt->bindParam(':id', $idPedido, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $this->getId(), PDO::PARAM_INT);
             $ok = $stmt->execute();
             $conexion->commit();
             return array('success' => $ok);

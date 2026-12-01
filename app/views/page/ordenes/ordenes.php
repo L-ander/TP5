@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <style>
     .content .container-fluid {
         padding-left: 10px;
@@ -43,8 +43,8 @@
             <div class="col-lg-12">
                 <div class="card">
                     <div class="header">
-                        <button id="btnNuevaOrden" class="btn btn-primary">
-                            <i class="material-icons">add</i> Nueva Orden
+                        <button type="button" id="btnNuevaOrden" class="btn btn-success waves-effect">
+                            <i class="material-icons">add</i> Nueva orden
                         </button>
                     </div>
                     <div class="body table-responsive">
@@ -128,4 +128,5 @@
     </div>
 </div>
 
-<script src="public/js/ordenes.js?v=2"></script>
+<script src="public/js/validaciones.js?v=2"></script>
+<script src="public/js/ordenes.js?v=3"></script>

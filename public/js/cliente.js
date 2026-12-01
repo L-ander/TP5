@@ -55,14 +55,8 @@ $(document).ready(function(){
 
 	if (!$.validator.methods.clienteNombre) {
 		$.validator.addMethod('clienteNombre', function(value, element) {
-			return this.optional(element) || /^\p{L}[\p{L}\p{M}]*(?: +\p{L}[\p{L}\p{M}]*)*$/u.test($.trim(value));
+			return this.optional(element) || Validaciones.expresiones.nombreCliente.test($.trim(value));
 		}, 'Use solo letras y espacios.');
-	}
-
-	if (!$.validator.methods.clienteCedula) {
-		$.validator.addMethod('clienteCedula', function(value, element) {
-			return this.optional(element) || /^[0-9]{5,20}$/.test(value);
-		}, 'La cédula solo debe contener números.');
 	}
 
 	function validacionCliente(selector, esEdicion) {
@@ -70,7 +64,9 @@ $(document).ready(function(){
 			rules: {
 				cedula: {
 					required: true,
-					clienteCedula: true,
+					digits: true,
+					minlength: 5,
+					maxlength: 20,
 					remote: {
 						url: 'app/controllers/ClienteController.php',
 						type: 'POST',
@@ -106,16 +102,18 @@ $(document).ready(function(){
 			messages: {
 				cedula: {
 					required: 'La cédula es obligatoria.',
-					clienteCedula: 'La cédula solo debe contener entre 5 y 20 números.',
+					digits: 'La cédula solo debe contener números.',
+					minlength: 'La cédula debe contener entre 5 y 20 números.',
+					maxlength: 'La cédula debe contener entre 5 y 20 números.',
 					remote: 'La cédula ya está registrada.'
 				},
 				nombre: {
-					required: 'El nombre es obligatorio y no puede contener solo espacios en blanco.',
+					required: 'El nombre es obligatorio.',
 					maxlength: 'El nombre no debe exceder 50 caracteres.',
 					clienteNombre: 'El nombre solo debe contener letras y espacios.'
 				},
 				apellido: {
-					required: 'El apellido es obligatorio y no puede contener solo espacios en blanco.',
+					required: 'El apellido es obligatorio.',
 					maxlength: 'El apellido no debe exceder 50 caracteres.',
 					clienteNombre: 'El apellido solo debe contener letras y espacios.'
 				},
@@ -157,8 +155,6 @@ $(document).ready(function(){
 
 	validacionCliente('#formulario', false);
 	validacionCliente('#formularioEditar', true);
-	ValidacionTiempoReal.activar('#formulario');
-	ValidacionTiempoReal.activar('#formularioEditar');
 
 	$('#guardar').on('click', function() {
 		$('#formulario').trigger('submit');
@@ -174,6 +170,10 @@ $(document).ready(function(){
 		$formulario[0].reset();
 		$formulario.find('.cliente-input-error, .cliente-input-success').removeClass('cliente-input-error cliente-input-success');
 		$formulario.find('.form-line').css('border-bottom', '');
+	});
+
+	$('#cedula, #cedulaEditar').on('input', function() {
+		this.value = this.value.replace(Validaciones.expresiones.noDigitosGlobal, '').slice(0, 20);
 	});
 
 	$('#id_ciudad').change(function() {

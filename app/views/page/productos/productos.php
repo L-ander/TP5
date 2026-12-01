@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 
 <section class="content">
     <div class="container-fluid">
@@ -18,11 +18,10 @@
                             </li>
                         </ul>
 
-                        <div style="margin-left: 15px;">
-                            <button type="button" class="btn btn-success btn-circle waves-effect" data-toggle="modal" data-target="#modalProducto" id="abrirModal">
-                                <i class="material-icons">add</i>
+                        <div>
+                            <button type="button" class="btn btn-success waves-effect" data-toggle="modal" data-target="#modalProducto" id="abrirModal">
+                                <i class="material-icons">add</i> Nuevo producto
                             </button>
-                            <b style="margin-left:10px;">Nuevo Producto</b>
                         </div>
                         <button type="button" style="display: none;" data-toggle="modal" data-target="#modalEditarProducto" id="abrirModalEditar"></button>
                         <button type="button" style="display: none;" data-toggle="modal" data-target="#modalEditarCategoria" id="abrirModalEditarCategoria"></button>
@@ -62,6 +61,6 @@
 <?php include 'app/views/page/productos/modal.php'; ?>
 
 <!-- Los scripts comparten los formularios del módulo; conservar este orden. -->
-<script src="public/js/validaciones.js"></script>
-<script src="public/js/productos.js"></script>
+<script src="public/js/validaciones.js?v=2"></script>
+<script src="public/js/productos.js?v=2"></script>
 <script src="public/js/subcategoria.js"></script>

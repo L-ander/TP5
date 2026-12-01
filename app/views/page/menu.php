@@ -1,39 +1,45 @@
 <?php
 $rolUsuario = isset($_SESSION['codrol']) ? (int)$_SESSION['codrol'] : 0;
 $nombreUsuario = trim(($_SESSION['nombre'] ?? 'Usuario') . ' ' . ($_SESSION['apellido'] ?? ''));
+$accionActual = isset($_GET['action']) ? (string)$_GET['action'] : '';
 
 require_once 'app/core/Router.php';
 $routerMenu = new Router();
 $todasLasRutas = $routerMenu->getRoutes();
 
-$itemsPrincipales = [];
-$itemsConfiguracion = [];
+$accionesConfiguracion = ['ciudades', 'configuracion_usuarios', 'configuracion'];
+$rutasVisibles = [];
 foreach ($todasLasRutas as $accion => $config) {
     if (empty($config['menu'])) {
         continue;
     }
 
-    $rolesPermitidos = $config['roles'] ?? [];
+    $rolesPermitidos = $config['roles'];
     $tieneAcceso = in_array('*', $rolesPermitidos, true)
         || in_array($rolUsuario, array_map('intval', $rolesPermitidos), true);
 
     if ($tieneAcceso) {
-        if (!empty($config['seccion'])) {
-            $itemsConfiguracion[$accion] = $config;
-        } else {
-            $itemsPrincipales[$accion] = $config;
-        }
+        $rutasVisibles[$accion] = $config;
     }
 }
-$itemsMenu = $itemsPrincipales;
-if ($itemsConfiguracion) {
-    $itemsMenu['__encabezado_configuracion'] = [
-        'encabezado' => 'TABLAS DE CONFIGURACIÓN'
-    ];
-    $itemsMenu += $itemsConfiguracion;
+
+$itemsMenu = [];
+foreach ($rutasVisibles as $accion => $config) {
+    if (!in_array($accion, $accionesConfiguracion, true)) {
+        $itemsMenu[$accion] = $config;
+    }
 }
+
+$submodulosConfiguracionVisibles = [];
+foreach ($accionesConfiguracion as $accion) {
+    if (isset($rutasVisibles[$accion])) {
+        $submodulosConfiguracionVisibles[$accion] = $rutasVisibles[$accion];
+    }
+}
+
+$menuConfiguracionAbierto = in_array($accionActual, array_keys($submodulosConfiguracionVisibles), true);
 ?>
-<link rel="stylesheet" href="public/css/custom.css?v=3">
+<link rel="stylesheet" href="public/css/custom.css?v=4">
 
 <div class="overlay" aria-hidden="true"></div>
 
@@ -65,17 +71,72 @@ if ($itemsConfiguracion) {
     <div class="menu">
             <ul class="list">
                 <?php foreach ($itemsMenu as $accion => $config): ?>
-                <?php if (!empty($config['encabezado'])): ?>
-                    <li class="header"><?php echo htmlspecialchars($config['encabezado'], ENT_QUOTES, 'UTF-8'); ?></li>
-                    <?php continue; ?>
-                <?php endif; ?>
+                    <?php
+                        $icono = 'folder'; // Icono por defecto
+                        switch ($accion) {
+                            case 'home': $icono = 'home'; break;
+                            case 'clientes': $icono = 'people'; break;
+                            case 'ciudades': $icono = 'location_on'; break;
+                            case 'personal': $icono = 'badge'; break;
+                            case 'producto': $icono = 'shopping_cart'; break; 
+                            case 'pedidos': $icono = 'playlist_add'; break;
+                            case 'reportes': $icono = 'insert_chart'; break;
+                            case 'configuracion': $icono = 'table_chart'; break;
+                            case 'roles': $icono = 'lock'; break;
+                            case 'configuracion_usuarios': $icono = 'person'; break;
+                        }
+
+                        // Formateamos el nombre del menú de la primera letra en mayúscula
+                        $nombreModulo = ucfirst($accion);
+                        if ($accion === 'personal') $nombreModulo = 'Personal';
+                        if ($accion === 'configuracion') $nombreModulo = 'Tablas de Producto';
+                        if ($accion === 'configuracion_usuarios') $nombreModulo = 'Usuarios';
+                        if ($accion === 'pedido' || $accion === 'pedidos') $nombreModulo = 'Pedidos';
+                        if ($accion === 'roles') $nombreModulo = 'Permisos';
+                    ?>
                     <li>
                         <a href="<?php echo htmlspecialchars($accion, ENT_QUOTES, 'UTF-8'); ?>">
-                        <i class="material-icons"><?php echo htmlspecialchars($config['icono'] ?? 'folder', ENT_QUOTES, 'UTF-8'); ?></i>
-                        <span><?php echo htmlspecialchars($config['titulo'] ?? ucfirst($accion), ENT_QUOTES, 'UTF-8'); ?></span>
+                            <i class="material-icons"><?php echo $icono; ?></i>
+                            <span><?php echo $nombreModulo; ?></span>
                         </a>
                     </li>
                 <?php endforeach; ?>
+
+                <?php if ($submodulosConfiguracionVisibles): ?>
+                    <li class="menu-configuracion<?php echo $menuConfiguracionAbierto ? ' is-open' : ''; ?>">
+                        <button
+                            type="button"
+                            class="menu-configuracion-toggle"
+                            aria-expanded="<?php echo $menuConfiguracionAbierto ? 'true' : 'false'; ?>"
+                            aria-controls="submenu-configuracion">
+                            <i class="material-icons">settings</i>
+                            <span>Configuración</span>
+                            <i class="material-icons menu-configuracion-chevron" aria-hidden="true">expand_more</i>
+                        </button>
+                        <ul id="submenu-configuracion" class="menu-configuracion-list" <?php echo $menuConfiguracionAbierto ? '' : 'hidden'; ?>>
+                            <?php foreach ($submodulosConfiguracionVisibles as $accion => $config): ?>
+                                <?php
+                                    $nombresConfiguracion = [
+                                        'ciudades' => 'Ciudades',
+                                        'configuracion_usuarios' => 'Usuarios',
+                                        'configuracion' => 'Tablas de Producto'
+                                    ];
+                                    $iconosConfiguracion = [
+                                        'ciudades' => 'location_on',
+                                        'configuracion_usuarios' => 'person',
+                                        'configuracion' => 'table_chart'
+                                    ];
+                                ?>
+                                <li>
+                                    <a href="<?php echo htmlspecialchars($accion, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $accionActual === $accion ? 'aria-current="page"' : ''; ?>>
+                                        <i class="material-icons"><?php echo $iconosConfiguracion[$accion] ?? 'settings'; ?></i>
+                                        <span><?php echo $nombresConfiguracion[$accion] ?? ucfirst($accion); ?></span>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </li>
+                <?php endif; ?>
 
                 <!-- Opción estática de Salir del Sistema -->
                 <li>
@@ -97,4 +158,4 @@ if ($itemsConfiguracion) {
         </div>
     </aside>
 </section>
-<script src="public/js/menu.js"></script>
+<script src="public/js/menu.js?v=2"></script>

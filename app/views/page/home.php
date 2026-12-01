@@ -66,7 +66,7 @@ $bloques = [
     'clientes' => 'Clientes con mayor consumo'
 ];
 ?>
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <style>
     .reportes-bloque {
         margin-bottom: 20px;

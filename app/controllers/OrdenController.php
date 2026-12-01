@@ -29,6 +29,10 @@ class OrdenController extends BaseController {
         if ($error !== null) {
             return $this->jsonResponse(['success' => false, 'message' => $error], 422);
         }
+        $error = $this->validarReferenciasOrden($data, false);
+        if ($error !== null) {
+            return $this->jsonResponse(['success' => false, 'message' => $error], 422);
+        }
 
         $this->cargarModelo($data);
         return $this->respuestaGuardar($this->modelo->crear(), 'Error al guardar la orden', 'Orden creada correctamente');
@@ -47,6 +51,28 @@ class OrdenController extends BaseController {
         if ($error !== null) {
             return $this->jsonResponse(['success' => false, 'message' => $error], 422);
         }
+        $error = $this->validarReferenciasOrden($data, true);
+        if ($error !== null) {
+            return $this->jsonResponse(['success' => false, 'message' => $error], 422);
+        }
+
+        $ordenes = $this->modelo->listar();
+        if (empty($ordenes['success'])) {
+            return $this->jsonResponse(['success' => false, 'message' => 'No se pudo validar la orden.'], 500);
+        }
+        $existe = false;
+        foreach ($ordenes['datos'] as $orden) {
+            if ((int)$orden['id'] === (int)$id) {
+                $existe = true;
+                break;
+            }
+        }
+        if (!$existe) {
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'La orden que intentas actualizar ya no existe. Actualiza la lista e inténtalo nuevamente.'
+            ], 404);
+        }
 
         $this->cargarModelo($data);
         return $this->respuestaGuardar($this->modelo->editar(), 'Error al actualizar la orden', 'Orden actualizada correctamente');
@@ -59,6 +85,24 @@ class OrdenController extends BaseController {
                 'success' => false,
                 'message' => 'Selecciona una orden válida para eliminar.'
             ], 422);
+        }
+
+        $ordenes = $this->modelo->listar();
+        if (empty($ordenes['success'])) {
+            return $this->jsonResponse(['success' => false, 'message' => 'No se pudo validar la orden.'], 500);
+        }
+        $existe = false;
+        foreach ($ordenes['datos'] as $orden) {
+            if ((int)$orden['id'] === (int)$id) {
+                $existe = true;
+                break;
+            }
+        }
+        if (!$existe) {
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'La orden ya no existe. Actualiza la lista e inténtalo nuevamente.'
+            ], 404);
         }
 
         $this->modelo->setId($id);
@@ -83,6 +127,43 @@ class OrdenController extends BaseController {
         $this->modelo->setVendedor($data['id_vendedor'] ?? 0);
         $this->modelo->setFecha($data['fecha'] ?? '');
         $this->modelo->setEstatus($data['id_estatus'] ?? 1);
+    }
+
+    private function validarReferenciasOrden($data, $esEdicion) {
+        $clientes = $this->modelo->listarClientes();
+        $vendedores = $this->modelo->listarVendedores();
+        if (empty($clientes['success']) || empty($vendedores['success'])) {
+            return 'No se pudieron validar las referencias de la orden.';
+        }
+
+        $idsClientes = array_map(function ($item) {
+            return (int)$item['id'];
+        }, $clientes['datos']);
+        $idsVendedores = array_map(function ($item) {
+            return (int)$item['id'];
+        }, $vendedores['datos']);
+
+        if (!in_array((int)$data['id_cliente'], $idsClientes, true)) {
+            return 'El cliente seleccionado ya no existe. Actualiza la lista y vuelve a seleccionarlo.';
+        }
+        if (!in_array((int)$data['id_vendedor'], $idsVendedores, true)) {
+            return 'El vendedor seleccionado ya no existe. Actualiza la lista y vuelve a seleccionarlo.';
+        }
+
+        if ($esEdicion) {
+            $estatus = $this->modelo->listarEstatus();
+            if (empty($estatus['success'])) {
+                return 'No se pudo validar el estatus de la orden.';
+            }
+            $idsEstatus = array_map(function ($item) {
+                return (int)$item['id'];
+            }, $estatus['datos']);
+            if (!in_array((int)$data['id_estatus'], $idsEstatus, true)) {
+                return 'El estatus seleccionado no es válido. Actualiza la lista y vuelve a seleccionarlo.';
+            }
+        }
+
+        return null;
     }
 
     private function validarDatosOrden($data, $esEdicion) {

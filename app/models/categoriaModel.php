@@ -44,7 +44,7 @@ class categoria extends Conexion{
 				$sql = ("SELECT * FROM linea_producto WHERE id = :id");
 
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":id", $this->id, PDO::PARAM_STR);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_STR);
 
 				$x = $stmt->execute();
 
@@ -73,8 +73,8 @@ class categoria extends Conexion{
 				$sql = ("INSERT INTO linea_producto (nombre, id_subcategoria) VALUES (:nombre, :id_subcategoria)");
 
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":nombre", $this->nombre, PDO::PARAM_STR);
-				$stmt->bindparam(":id_subcategoria", $this->id_subcategoria, PDO::PARAM_STR);
+				$stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+				$stmt->bindValue(":id_subcategoria", $this->getSubcategoria(), PDO::PARAM_STR);
 
 				$x = $stmt->execute();
 
@@ -121,7 +121,7 @@ class categoria extends Conexion{
 
 		public function registroExiste($tabla, $id){
 			$tablasPermitidas = array('categoria', 'subcategoria', 'linea_producto');
-			if (!in_array($tabla, $tablasPermitidas, true) || filter_var($id, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1))) === false) {
+			if (!in_array($tabla, $tablasPermitidas, true)) {
 				return array('success' => false);
 			}
 
@@ -141,9 +141,9 @@ class categoria extends Conexion{
 				$sql = ("UPDATE linea_producto SET nombre=:nombre, id_subcategoria = :id_subcategoria  WHERE id = :id");
 
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":nombre", $this->nombre, PDO::PARAM_STR);
-				$stmt->bindparam(":id_subcategoria", $this->id_subcategoria, PDO::PARAM_STR);
-				$stmt->bindparam(":id", $this->id, PDO::PARAM_STR);
+				$stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+				$stmt->bindValue(":id_subcategoria", $this->getSubcategoria(), PDO::PARAM_STR);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_STR);
 
 				$x = $stmt->execute();
 
@@ -170,7 +170,7 @@ class categoria extends Conexion{
 				$sql = ("DELETE FROM linea_producto WHERE id = :id");
 
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":id", $this->id, PDO::PARAM_INT);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
 
 				$x = $stmt->execute();
 

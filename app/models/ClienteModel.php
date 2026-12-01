@@ -84,7 +84,7 @@
 						FROM cliente c WHERE c.id = :id");
 
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":id", $this->id, PDO::PARAM_STR);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_STR);
 
 				$x = $stmt->execute();
 
@@ -111,12 +111,12 @@
 			$sql = ("INSERT INTO cliente (cedula, nombre, apellido, sexo, id_parroquia, direccion) VALUES (:cedula, :nombre, :apellido, :sexo, :id_parroquia, :direccion)");
 
         $stmt = parent::conectar()->prepare($sql);
-        $stmt->bindparam(":cedula", $this->cedula, PDO::PARAM_STR);
-        $stmt->bindparam(":nombre", $this->nombre, PDO::PARAM_STR);
-        $stmt->bindparam(":apellido", $this->apellido, PDO::PARAM_STR);
-        $stmt->bindparam(":sexo", $this->sexo, PDO::PARAM_STR);
-		$stmt->bindparam(":id_parroquia", $this->id_parroquia, PDO::PARAM_INT);
-        $stmt->bindparam(":direccion", $this->direccion, PDO::PARAM_STR);
+        $stmt->bindValue(":cedula", $this->getCedula(), PDO::PARAM_STR);
+        $stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+        $stmt->bindValue(":apellido", $this->getapellido(), PDO::PARAM_STR);
+        $stmt->bindValue(":sexo", $this->getsexo(), PDO::PARAM_STR);
+		$stmt->bindValue(":id_parroquia", $this->getciudad(), PDO::PARAM_INT);
+        $stmt->bindValue(":direccion", $this->getdireccion(), PDO::PARAM_STR);
         
         $x = $stmt->execute();
 
@@ -208,7 +208,7 @@
 					$sql .= " AND id <> :id";
 				}
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":cedula", $this->cedula, PDO::PARAM_STR);
+				$stmt->bindValue(":cedula", $this->getCedula(), PDO::PARAM_STR);
 				if ((int)$excluirId > 0) {
 					$stmt->bindValue(":id", (int)$excluirId, PDO::PARAM_INT);
 				}
@@ -227,13 +227,13 @@
 				$sql = ("UPDATE cliente SET cedula = :cedula, nombre=:nombre, apellido = :apellido, sexo = :sexo, id_parroquia = :id_parroquia, direccion = :direccion WHERE id = :id");
 
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":cedula", $this->cedula, PDO::PARAM_STR);
-				$stmt->bindparam(":nombre", $this->nombre, PDO::PARAM_STR);
-				$stmt->bindparam(":apellido", $this->apellido, PDO::PARAM_STR);
-				$stmt->bindparam(":sexo", $this->sexo, PDO::PARAM_STR);
-				$stmt->bindparam(":id_parroquia", $this->id_parroquia, PDO::PARAM_INT);
-				$stmt->bindparam(":direccion", $this->direccion, PDO::PARAM_STR);
-				$stmt->bindparam(":id", $this->id, PDO::PARAM_STR);
+				$stmt->bindValue(":cedula", $this->getCedula(), PDO::PARAM_STR);
+				$stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+				$stmt->bindValue(":apellido", $this->getapellido(), PDO::PARAM_STR);
+				$stmt->bindValue(":sexo", $this->getsexo(), PDO::PARAM_STR);
+				$stmt->bindValue(":id_parroquia", $this->getciudad(), PDO::PARAM_INT);
+				$stmt->bindValue(":direccion", $this->getdireccion(), PDO::PARAM_STR);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_STR);
 
 				$x = $stmt->execute();
 
@@ -258,7 +258,7 @@
 				$sql = ("DELETE FROM cliente WHERE id = :id");
 
 				$stmt = parent::conectar()->prepare($sql);
-				$stmt->bindparam(":id", $this->id, PDO::PARAM_INT);
+				$stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
 
 				$x = $stmt->execute();
 

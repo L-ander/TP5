@@ -40,23 +40,22 @@ $(document).ready(function() {
     cargarMedidas();
     listar();
 
+    if (window.location.hash) {
+        var pestaña = window.location.hash;
+        if ($(pestaña).length) {
+            $('a[href="' + pestaña + '"]').tab('show');
+        }
+    }
 
     $.validator.addMethod("sinEspaciosVacios", function(value, element) {
-        return this.optional(element) || /.*\S+.*/.test(value);
+        return this.optional(element) || Validaciones.expresiones.textoNoVacio.test(value);
     }, "El campo no puede contener solo espacios en blanco.");
 
     $.validator.addMethod("precioProductoValido", function(value, element) {
-        return this.optional(element) || /^(?=.*[1-9])\d+(?:\.\d{1,6})?$/.test(value);
+        return this.optional(element) || Validaciones.expresiones.precioProducto.test(value);
     }, "El precio debe ser mayor que 0 y tener como máximo 6 decimales.");
 
-    var formularioProducto = $('#formulario');
-    var formularioEditarProducto = $('#modalEditarProducto form');
-    configurarValidacionProducto(formularioProducto, crear);
-    configurarValidacionProducto(formularioEditarProducto, editar);
-    ValidacionTiempoReal.activar('#formulario');
-    ValidacionTiempoReal.activar('#modalEditarProducto form');
-
-
+    // Reglas compartidas por los formularios de alta y edición
     function configurarValidacionProducto(formulario, alEnviar) {
         formulario.validate({
             rules: {
@@ -103,16 +102,33 @@ $(document).ready(function() {
                     precioProductoValido: 'Use un precio mayor que 0 y con máximo 6 decimales.'
                 }
             },
-            errorElement: 'label',
-            errorClass: 'error',
+            errorElement: 'small',
+            errorClass: 'txt-error',
             highlight: function(element) {
-                $(element).closest('.form-line').removeClass('success').addClass('error');
+                var $linea = $(element).closest('.form-line');
+                if (!$linea.length) {
+                    $linea = $(element).closest('.input-group').find('.form-line');
+                }
+                $linea.css('border-bottom', '2px solid #F44336');
             },
             unhighlight: function(element) {
-                $(element).closest('.form-line').removeClass('error').addClass('success');
+                var $linea = $(element).closest('.form-line');
+                if (!$linea.length) {
+                    $linea = $(element).closest('.input-group').find('.form-line');
+                }
+                $linea.css('border-bottom', '2px solid #4CAF50');
             },
             errorPlacement: function(error, element) {
-                error.insertAfter(element.closest('.form-line'));
+                error.css({
+                    color: '#F44336',
+                    display: 'block',
+                    marginTop: '5px'
+                });
+                var $linea = element.closest('.form-line');
+                if (!$linea.length) {
+                    $linea = element.closest('.input-group').find('.form-line');
+                }
+                error.insertAfter($linea);
             },
             submitHandler: function() {
                 alEnviar();
@@ -120,7 +136,10 @@ $(document).ready(function() {
         });
     }
 
-
+    var formularioProducto = $('#formulario');
+    var formularioEditarProducto = $('#modalEditarProducto form');
+    configurarValidacionProducto(formularioProducto, crear);
+    configurarValidacionProducto(formularioEditarProducto, editar);
 
 
     // Limpia los errores al cerrar cualquiera de los formularios
@@ -132,8 +151,8 @@ $(document).ready(function() {
             validador.resetForm();
         }
 
-        formulario.find('label.error').remove();
-        formulario.find('.form-line').removeClass('error success');
+        formulario.find('.txt-error').remove();
+        formulario.find('.form-line').css('border-bottom', '');
     });
 
 });
@@ -147,7 +166,7 @@ function cargarLineas() {
         url: 'app/controllers/ProductoController.php',
         type: 'POST',
         dataType: 'json',
-        data: { action: 'cargarLineas' },
+        data: { action: 'cargarLineas' }
     })
     .done(function(data) {
         if (data.success) {
@@ -163,9 +182,7 @@ function cargarLineas() {
     })
     .fail(function(jqXHR, textStatus, errorThrown) {
         console.error('AJAX error cargarLineas:', textStatus, errorThrown);
-        mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudieron cargar las líneas.'));
-    })
-
+    });
 }
 
 function cargarPresentaciones() {
@@ -173,8 +190,7 @@ function cargarPresentaciones() {
         url: 'app/controllers/ProductoController.php',
         type: 'POST',
         dataType: 'json',
-        data: { action: 'cargarPresentaciones' },
-
+        data: { action: 'cargarPresentaciones' }
     })
     .done(function(data) {
         if (data.success) {
@@ -190,9 +206,7 @@ function cargarPresentaciones() {
     })
     .fail(function(jqXHR, textStatus, errorThrown) {
         console.error('AJAX error cargarPresentaciones:', textStatus, errorThrown);
-        mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudieron cargar las presentaciones.'));
-    })
-
+    });
 }
 
 function cargarMedidas() {
@@ -200,7 +214,7 @@ function cargarMedidas() {
         url: 'app/controllers/ProductoController.php',
         type: 'POST',
         dataType: 'json',
-        data: { action: 'cargarMedidas' },
+        data: { action: 'cargarMedidas' }
     })
     .done(function(data) {
         if (data.success) {
@@ -216,8 +230,7 @@ function cargarMedidas() {
     })
     .fail(function(jqXHR, textStatus, errorThrown) {
         console.error('AJAX error cargarMedidas:', textStatus, errorThrown);
-        mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudieron cargar las unidades de medida.'));
-    })
+    });
 }
 
 // FASE 3: Consulta y visualización del listado
@@ -293,6 +306,25 @@ function mostrarErrorProducto(mensaje) {
     });
 }
 
+function enviarSolicitudConProgresoProducto(opciones, mensaje, $boton) {
+    var estabaDeshabilitado = $boton.prop('disabled');
+    $boton.prop('disabled', true);
+
+    Swal.fire({
+        title: mensaje,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: function() {
+            Swal.showLoading();
+        }
+    });
+
+    return $.ajax(opciones).always(function() {
+        Swal.close();
+        $boton.prop('disabled', estabaDeshabilitado);
+    });
+}
+
 function obtenerMensajeErrorSolicitudProducto(jqXHR, mensaje) {
     if (jqXHR.status === 0) {
         return 'No se pudo conectar con el servidor. Verifica tu conexión a Internet e inténtalo de nuevo.';
@@ -325,19 +357,10 @@ function crear() {
     var precio = $('#precio').val().trim();
 
 
-    $.ajax({
+    enviarSolicitudConProgresoProducto({
         url: 'app/controllers/ProductoController.php',
         type: 'POST',
         dataType: 'json',
-        beforeSend: function() {
-            $('#guardar').prop('disabled', true);
-            Swal.fire({
-                title: 'Guardando producto...',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: function() { Swal.showLoading(); }
-            });
-        },
         data: {
             action: 'crear',
             nombre: nombre,
@@ -346,7 +369,7 @@ function crear() {
             id_medida: id_medida,
             precio: precio
         }
-    })
+    }, 'Guardando producto...', $('#guardar'))
     .done(function(data) {
         if (data.success) {
             listar();
@@ -361,10 +384,6 @@ function crear() {
     .fail(function(jqXHR, textStatus, errorThrown) {
         console.error('AJAX error crear:', jqXHR.status, textStatus, errorThrown, jqXHR.responseJSON);
         mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudo crear el producto.'));
-    })
-    .always(function() {
-        Swal.close();
-        $('#guardar').prop('disabled', false);
     });
 }
 
@@ -380,21 +399,12 @@ function limpiarFormularioNuevo() {
 $(document).on('click', 'button.boton-update', function() {
     var id = $(this).attr('id');
     var $boton = $(this);
-    $.ajax({
+    enviarSolicitudConProgresoProducto({
         url: 'app/controllers/ProductoController.php',
         type: 'POST',
         dataType: 'json',
-        beforeSend: function() {
-            $boton.prop('disabled', true);
-            Swal.fire({
-                title: 'Consultando producto...',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: function() { Swal.showLoading(); }
-            });
-        },
         data: { action: 'consultar', id: id }
-    })
+    }, 'Consultando producto...', $boton)
     .done(function(data) {
         if (data.success && data.data && data.data.datos && data.data.datos.length > 0) {
             var product = data.data.datos[0];
@@ -412,10 +422,6 @@ $(document).on('click', 'button.boton-update', function() {
     .fail(function(jqXHR, textStatus, errorThrown) {
         console.error('AJAX error consultar:', textStatus, errorThrown);
         mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudo consultar el producto.'));
-    })
-    .always(function() {
-        Swal.close();
-        $boton.prop('disabled', false);
     });
 });
 
@@ -436,19 +442,10 @@ function editar() {
     var id_medida = $('#id_medidaEditar').val();
     var precio = $('#precioEditar').val();
 
-    $.ajax({
+    enviarSolicitudConProgresoProducto({
         url: 'app/controllers/ProductoController.php',
         type: 'POST',
         dataType: 'json',
-        beforeSend: function() {
-            $('#editar').prop('disabled', true);
-            Swal.fire({
-                title: 'Actualizando producto...',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: function() { Swal.showLoading(); }
-            });
-        },
         data: {
             action: 'editar',
             id: id,
@@ -458,7 +455,7 @@ function editar() {
             id_medida: id_medida,
             precio: precio
         }
-    })
+    }, 'Actualizando producto...', $('#editar'))
     .done(function(data) {
         if (data.success) {
             listar();
@@ -471,10 +468,6 @@ function editar() {
     .fail(function(jqXHR, textStatus, errorThrown) {
         console.error('AJAX error editar:', jqXHR.status, textStatus, errorThrown, jqXHR.responseJSON);
         mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudo actualizar el producto.'));
-    })
-    .always(function() {
-        Swal.close();
-        $('#editar').prop('disabled', false);
     });
 }
 
@@ -503,21 +496,12 @@ $(document).on('click', 'button.boton-borrar', function() {
 });
 
 function eliminar(id, $boton) {
-    $.ajax({
+    enviarSolicitudConProgresoProducto({
         url: 'app/controllers/ProductoController.php',
         type: 'POST',
         dataType: 'json',
-        beforeSend: function() {
-            $boton.prop('disabled', true);
-            Swal.fire({
-                title: 'Eliminando producto...',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: function() { Swal.showLoading(); }
-            });
-        },
         data: { action: 'eliminar', id: id }
-    })
+    }, 'Eliminando producto...', $boton)
     .done(function(data) {
         if (data.success) {
             listar();
@@ -529,10 +513,6 @@ function eliminar(id, $boton) {
     .fail(function(jqXHR, textStatus, errorThrown) {
         console.error('AJAX error eliminar:', textStatus, errorThrown);
         mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudo eliminar el producto.'));
-    })
-    .always(function() {
-        Swal.close();
-        $boton.prop('disabled', false);
     });
 }
 

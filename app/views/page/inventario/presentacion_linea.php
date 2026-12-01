@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <section class="content">
     <div class="container-fluid">
         <div class="bloque-encabezado">
@@ -26,10 +26,9 @@
                     <div class="body tab-content">
                         <!-- Fase 1: listado de presentaciones -->
                         <div role="tabpanel" class="tab-pane fade in active" id="tab_presentaciones">
-                            <div style="margin-left: 15px;">
-                                <button type="button" class="btn btn-success btn-circle waves-effect js-nueva-config" data-tabla="presentacion">
-                                    <i class="material-icons">add</i>
-                                </button> <b style="margin-left:10px;">Nueva Presentación</b>
+                            <div style="margin: 0 0 15px 15px;">
+                                <button type="button" class="btn btn-success waves-effect js-nueva-config" data-tabla="presentacion">
+                                    <i class="material-icons">add</i> Nueva presentación
                             </div>
                             <div class="body table-responsive">
                                 <table class="table" id="tablaPresentaciones">
@@ -47,10 +46,9 @@
 
                         <!-- Fase 2: listado de líneas de producto -->
                         <div role="tabpanel" class="tab-pane fade" id="tab_lineas">
-                            <div style="margin-left: 15px;">
-                                <button type="button" class="btn btn-success btn-circle waves-effect js-nueva-config" data-tabla="linea_producto">
-                                    <i class="material-icons">add</i>
-                                </button> <b style="margin-left:10px;">Nueva Línea de Producto</b>
+                            <div style="margin: 0 0 15px 15px;">
+                                <button type="button" class="btn btn-success waves-effect js-nueva-config" data-tabla="linea_producto">
+                                    <i class="material-icons">add</i> Nueva línea de producto
                             </div>
                             <div class="body table-responsive">
                                 <table class="table" id="tablaLineas">
@@ -75,5 +73,4 @@
 
 <!-- Formularios compartidos de alta y edición -->
 <?php include 'app/views/page/inventario/modal_presentacion_linea.php'; ?>
-<script src="public/js/validaciones.js"></script>
 <script src="public/js/configuracion.js"></script>

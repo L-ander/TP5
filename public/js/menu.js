@@ -25,6 +25,16 @@ $(document).ready(function () {
         updateMenuToggle();
     });
 
+    $(document).on('click', '.menu-configuracion-toggle', function() {
+        var $toggle = $(this);
+        var expandir = $toggle.attr('aria-expanded') !== 'true';
+        var idSubmenu = $toggle.attr('aria-controls');
+
+        $toggle.attr('aria-expanded', expandir ? 'true' : 'false');
+        $toggle.closest('.menu-configuracion').toggleClass('is-open', expandir);
+        $('#' + idSubmenu).prop('hidden', !expandir);
+    });
+
     $(document).on('click', '.overlay, .close-sidebar', function(e) {
         e.preventDefault();
         $body.removeClass('sidebar-open');

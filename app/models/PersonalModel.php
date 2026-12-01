@@ -72,12 +72,12 @@ class PersonalModel extends Conexion {
             if ($idExcluir) {
                 $sql = "SELECT id FROM personal WHERE cedula = :cedula AND id != :id";
                 $stmt = parent::conectar()->prepare($sql);
-                $stmt->bindParam(":cedula", $this->cedula, PDO::PARAM_INT);
+                $stmt->bindValue(":cedula", $this->getCedula(), PDO::PARAM_INT);
                 $stmt->bindParam(":id", $idExcluir, PDO::PARAM_INT);
             } else {
                 $sql = "SELECT id FROM personal WHERE cedula = :cedula";
                 $stmt = parent::conectar()->prepare($sql);
-                $stmt->bindParam(":cedula", $this->cedula, PDO::PARAM_INT);
+                $stmt->bindValue(":cedula", $this->getCedula(), PDO::PARAM_INT);
             }
             $stmt->execute();
             return $stmt->rowCount() > 0;
@@ -91,12 +91,12 @@ class PersonalModel extends Conexion {
             $sql = "INSERT INTO personal (cedula, nombre, apellido, telefono, id_tipo_personal, status) 
                     VALUES (:cedula, :nombre, :apellido, :telefono, :id_tipo_personal, :status)";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":cedula", $this->cedula, PDO::PARAM_INT);
-            $stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
-            $stmt->bindParam(":apellido", $this->apellido, PDO::PARAM_STR);
-            $stmt->bindParam(":telefono", $this->telefono, PDO::PARAM_STR);
-            $stmt->bindParam(":id_tipo_personal", $this->id_tipo_personal, PDO::PARAM_INT);
-            $stmt->bindParam(":status", $this->status, PDO::PARAM_INT);
+            $stmt->bindValue(":cedula", $this->getCedula(), PDO::PARAM_INT);
+            $stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+            $stmt->bindValue(":apellido", $this->getApellido(), PDO::PARAM_STR);
+            $stmt->bindValue(":telefono", $this->getTelefono(), PDO::PARAM_STR);
+            $stmt->bindValue(":id_tipo_personal", $this->getIdTipoPersonal(), PDO::PARAM_INT);
+            $stmt->bindValue(":status", $this->getStatus(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -111,13 +111,13 @@ class PersonalModel extends Conexion {
                         id_tipo_personal=:id_tipo_personal, status=:status 
                     WHERE id=:id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":cedula", $this->cedula, PDO::PARAM_INT);
-            $stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
-            $stmt->bindParam(":apellido", $this->apellido, PDO::PARAM_STR);
-            $stmt->bindParam(":telefono", $this->telefono, PDO::PARAM_STR);
-            $stmt->bindParam(":id_tipo_personal", $this->id_tipo_personal, PDO::PARAM_INT);
-            $stmt->bindParam(":status", $this->status, PDO::PARAM_INT);
-            $stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+            $stmt->bindValue(":cedula", $this->getCedula(), PDO::PARAM_INT);
+            $stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+            $stmt->bindValue(":apellido", $this->getApellido(), PDO::PARAM_STR);
+            $stmt->bindValue(":telefono", $this->getTelefono(), PDO::PARAM_STR);
+            $stmt->bindValue(":id_tipo_personal", $this->getIdTipoPersonal(), PDO::PARAM_INT);
+            $stmt->bindValue(":status", $this->getStatus(), PDO::PARAM_INT);
+            $stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -129,7 +129,7 @@ class PersonalModel extends Conexion {
         try {
             $sql = "DELETE FROM personal WHERE id=:id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+            $stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -183,11 +183,11 @@ class PersonalModel extends Conexion {
             $sql = "INSERT INTO usuario (id_personal, username, password, cod_rol, status) 
                     VALUES (:id_personal, :username, :password, :cod_rol, :status)";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":id_personal", $this->id, PDO::PARAM_INT);
-            $stmt->bindParam(":username", $this->username, PDO::PARAM_STR);
-            $stmt->bindParam(":password", $this->password, PDO::PARAM_STR);
-            $stmt->bindParam(":cod_rol", $this->cod_rol, PDO::PARAM_INT);
-            $stmt->bindParam(":status", $this->status, PDO::PARAM_INT);
+            $stmt->bindValue(":id_personal", $this->getId(), PDO::PARAM_INT);
+            $stmt->bindValue(":username", $this->getUsername(), PDO::PARAM_STR);
+            $stmt->bindValue(":password", $this->getPassword(), PDO::PARAM_STR);
+            $stmt->bindValue(":cod_rol", $this->getCodRol(), PDO::PARAM_INT);
+            $stmt->bindValue(":status", $this->getStatus(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true, 'resultado' => 'exito');
         } catch (PDOException $e) {
@@ -221,11 +221,11 @@ class PersonalModel extends Conexion {
                     SET username=:username, password=:password, cod_rol=:cod_rol, status=:status 
                     WHERE id=:id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":username", $this->username, PDO::PARAM_STR);
-            $stmt->bindParam(":password", $this->password, PDO::PARAM_STR);
-            $stmt->bindParam(":cod_rol", $this->cod_rol, PDO::PARAM_INT);
-            $stmt->bindParam(":status", $this->status, PDO::PARAM_INT);
-            $stmt->bindParam(":id", $this->id_usuario, PDO::PARAM_INT);
+            $stmt->bindValue(":username", $this->getUsername(), PDO::PARAM_STR);
+            $stmt->bindValue(":password", $this->getPassword(), PDO::PARAM_STR);
+            $stmt->bindValue(":cod_rol", $this->getCodRol(), PDO::PARAM_INT);
+            $stmt->bindValue(":status", $this->getStatus(), PDO::PARAM_INT);
+            $stmt->bindValue(":id", $this->getIdUsuario(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -237,7 +237,7 @@ class PersonalModel extends Conexion {
         try {
             $sql = "DELETE FROM usuario WHERE id=:id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":id", $this->id_usuario, PDO::PARAM_INT);
+            $stmt->bindValue(":id", $this->getIdUsuario(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -251,7 +251,7 @@ class PersonalModel extends Conexion {
         try {
             $sql = "INSERT INTO tipo_personal (nombre) VALUES (:nombre)";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
+            $stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -263,8 +263,8 @@ class PersonalModel extends Conexion {
         try {
             $sql = "UPDATE tipo_personal SET nombre=:nombre WHERE id=:id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":nombre", $this->nombre, PDO::PARAM_STR);
-            $stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+            $stmt->bindValue(":nombre", $this->getNombre(), PDO::PARAM_STR);
+            $stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -276,7 +276,7 @@ class PersonalModel extends Conexion {
         try {
             $sql = "DELETE FROM tipo_personal WHERE id=:id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(":id", $this->id, PDO::PARAM_INT);
+            $stmt->bindValue(":id", $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (PDOException $e) {

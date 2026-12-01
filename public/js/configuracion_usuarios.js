@@ -114,7 +114,7 @@ $(document).ready(function () {
 
         // Si el usuario pega espacios en username o password, eliminarlos
         if (id === 'username' || id === 'edit_username' || id === 'password_usuario' || id === 'edit_password') {
-            const sinEspacios = valor.replace(/\s+/g, '');
+            const sinEspacios = valor.replace(Validaciones.expresiones.espaciosGlobales, '');
             if (valor !== sinEspacios) {
                 campoObj.val(sinEspacios);
                 valor = sinEspacios;
@@ -126,9 +126,9 @@ $(document).ready(function () {
             esValido = false;
         } else {
             if (id === 'username' || id === 'edit_username') {
-                esValido = /^[a-zA-Z0-9_]{4,15}$/.test(valor);
+                esValido = Validaciones.username(valor);
             } else if (id === 'password_usuario' || id === 'edit_password') {
-                esValido = /^(?=.*\d)(?=.*[\W_])(?=.*[A-Z])(?=.*[a-z])\S{8,16}$/.test(valor);
+                esValido = Validaciones.passwordConfiguracion(valor);
             } else if (id === 'usuario_id_personal' || id === 'usuario_cod_rol' || id === 'edit_usuario_cod_rol') {
                 esValido = true;
             }
@@ -220,7 +220,7 @@ $(document).ready(function () {
                         u.nombre_rol,
                         estado,
                         `
-                            <button class="btn btn-warning btn-xs waves-effect js-editar-usuario" title="Editar Credenciales" data-usuario='${JSON.stringify(u).replace(/'/g, "'")}'>
+                            <button class="btn btn-warning btn-xs waves-effect js-editar-usuario" title="Editar Credenciales" data-usuario='${JSON.stringify(u).replace(Validaciones.expresiones.apostrofeGlobal, "'")}'>
                                 <i class="material-icons">edit</i>
                             </button>
                             <button class="btn btn-danger btn-xs waves-effect js-eliminar-usuario" title="Revocar Acceso" data-id="${u.id}" data-user="${u.username}">

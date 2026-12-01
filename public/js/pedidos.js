@@ -6,10 +6,60 @@ var miTabla;
 
 $(function() {
     miTabla = $('#tablaPedidos').DataTable({
-        paging: true,
-        searching: true,
-        ordering: true,
-        info: true,
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: 'app/controllers/PedidoController.php',
+            type: 'POST',
+            data: function(parametros) {
+                parametros.action = 'ordenes';
+            },
+            dataSrc: function(respuesta) {
+                pedidos = Array.isArray(respuesta.data) ? respuesta.data : [];
+                return pedidos;
+            },
+            error: function(xhr) {
+                pedidos = [];
+                mostrarErrorAjax(xhr, 'No se pudieron cargar los pedidos.');
+            }
+        },
+        columns: [
+            { data: 'id' },
+            { data: 'cliente' },
+            { data: 'vendedor' },
+            { data: 'fecha' },
+            { data: 'productos' },
+            {
+                data: 'total',
+                render: function(valor) {
+                    return '$' + Number(valor).toFixed(2);
+                }
+            },
+            { data: 'estatus' },
+            {
+                data: null,
+                orderable: false,
+                searchable: false,
+                render: function(pedido) {
+                    var id = escaparHtml(pedido.id);
+                    var opciones =
+                        '<button type="button" class="btn bg-blue btn-circle waves-effect waves-circle waves-float js-ver-pedido" title="Ver pedido" data-id="' + id + '">' +
+                            '<i class="material-icons">visibility</i></button>';
+
+                    if (Number(pedido.id_estatus) === 1) {
+                        opciones +=
+                            ' <button type="button" class="btn bg-green btn-circle waves-effect waves-circle waves-float js-cambiar-estatus-pedido" title="Cambiar estatus" data-id="' + id + '">' +
+                                '<i class="material-icons">sync_alt</i></button> ' +
+                            '<button type="button" class="btn bg-deep-orange btn-circle waves-effect waves-circle waves-float js-editar-pedido" title="Editar pedido" data-id="' + id + '">' +
+                                '<i class="material-icons">mode_edit</i></button> ' +
+                            '<button type="button" class="btn bg-red btn-circle waves-effect waves-circle waves-float js-eliminar-pedido" title="Eliminar pedido" data-id="' + id + '">' +
+                                '<i class="material-icons">delete</i></button>';
+                    }
+
+                    return '<div class="d-flex gap-2">' + opciones + '</div>';
+                }
+            }
+        ],
         order: [[0, 'desc']],
         lengthMenu: [5, 25, 50, 100],
         language: {
@@ -34,7 +84,6 @@ $(function() {
     cargarClientes();
     cargarVendedores();
     cargarProductos();
-    listarPedidos();
 
     $('#btnNuevoPedido').on('click', nuevoPedido);
     $('#btnAgregarItem').on('click', function() {
@@ -52,6 +101,9 @@ $(function() {
     $('#tablaPedidos').on('click', '.js-editar-pedido', function() {
         editarPedido($(this).data('id'));
     });
+    $('#tablaPedidos').on('click', '.js-ver-pedido', function() {
+        visualizarPedido($(this).data('id'));
+    });
     $('#tablaPedidos').on('click', '.js-eliminar-pedido', function() {
         eliminarPedido($(this).data('id'));
     });
@@ -67,11 +119,20 @@ function escaparHtml(valor) {
     return $('<div>').text(valor === null || valor === undefined ? '' : valor).html();
 }
 
-function mostrarToastErrorPedido(mensaje) {
-    showToast.error(mensaje || 'No se pudo completar la operación.', {
+function mostrarToastPedido(icon, mensaje) {
+    $.toast({
+        heading: icon === 'success' ? 'Éxito' : 'Error',
+        text: mensaje,
+        showHideTransition: 'slide',
+        icon: icon,
         position: 'top-right',
-        duration: 4000
+        bgColor: icon === 'success' ? '#6ad86a' : '#e74d4d',
+        textColor: '#ffffff'
     });
+}
+
+function mostrarToastErrorPedido(mensaje) {
+    mostrarToastPedido('error', mensaje || 'No se pudo completar la operación.');
 }
 
 function mostrarErrorAjax(xhr, mensaje) {
@@ -80,9 +141,9 @@ function mostrarErrorAjax(xhr, mensaje) {
 }
 
 function mostrarErrorValidacionPedido(campo, mensaje) {
-    var errores = {};
-    errores[campo] = mensaje;
-    $('#formPedido').validate().showErrors(errores);
+    var error = {};
+    error[campo] = mensaje;
+    $('#formPedido').validate().showErrors(error);
 }
 
 function cargarClientes() {
@@ -162,66 +223,9 @@ function cargarProductos() {
 // listar
 // -------------------------------------------------------------------------------------------------
 function listarPedidos() {
-    $.ajax({
-        url: 'app/controllers/PedidoController.php',
-        type: 'POST',
-        dataType: 'json',
-        data: { action: 'ordenes' },
-        success: function(respuestaServidor) {
-            if (!respuestaServidor || !respuestaServidor.success) {
-                pedidos = [];
-                miTabla.clear();
-                miTabla.draw();
-                mostrarToastErrorPedido(respuestaServidor && respuestaServidor.message
-                    ? respuestaServidor.message
-                    : 'No se pudieron cargar los pedidos.');
-                return;
-            }
-
-            if (!Array.isArray(respuestaServidor.data)) {
-                pedidos = [];
-                miTabla.clear();
-                miTabla.draw();
-                mostrarToastErrorPedido('La respuesta del servidor no contiene una lista válida de pedidos.');
-                return;
-            }
-
-            pedidos = respuestaServidor.data;
-            miTabla.clear();
-
-            pedidos.forEach(function(pedido) {
-                var id = escaparHtml(pedido.id);
-                    var pedidoPendiente = Number(pedido.id_estatus) === 1;
-                    var opciones = pedidoPendiente
-                    ? '<button type="button" class="btn bg-green btn-circle waves-effect waves-circle waves-float js-cambiar-estatus-pedido" title="Cambiar estatus" data-id="' + id + '">' +
-                            '<i class="material-icons">sync_alt</i></button> ' +
-                            '<button type="button" class="btn bg-deep-orange btn-circle waves-effect waves-circle waves-float js-editar-pedido" title="Editar pedido" data-id="' + id + '">' +
-                                '<i class="material-icons">mode_edit</i></button> ' +
-                            '<button type="button" class="btn bg-red btn-circle waves-effect waves-circle waves-float js-eliminar-pedido" title="Eliminar pedido" data-id="' + id + '">' +
-                                '<i class="material-icons">delete</i></button>'
-                        : '';
-
-                miTabla.row.add([
-                    pedido.id,
-                    pedido.cliente,
-                    pedido.vendedor,
-                    pedido.fecha,
-                    pedido.productos,
-                    '$' + pedido.total,
-                    pedido.estatus,
-                    opciones ? '<div class="d-flex gap-2">' + opciones + '</div>' : ''
-                ]);
-            });
-
-            miTabla.draw();
-        },
-        error: function(xhr) {
-            pedidos = [];
-            miTabla.clear();
-            miTabla.draw();
-            mostrarErrorAjax(xhr, 'No se pudieron cargar los pedidos.');
-        }
-    });
+    if (miTabla) {
+        miTabla.ajax.reload(null, false);
+    }
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -341,10 +345,7 @@ function agregarItem() {
 
     $('#cantidad').val('1');
     mostrarDetalle();
-    showToast.success('Producto agregado al pedido.', {
-        position: 'top-right',
-        duration: 2000
-    });
+    mostrarToastPedido('success', 'Producto agregado al pedido.');
 }
 
 function sumarProductoDetalle(producto) {
@@ -427,10 +428,7 @@ function guardarPedido() {
 
         $('#modalPedido').modal('hide');
         listarPedidos();
-        showToast.success(respuesta.message || 'Pedido guardado correctamente.', {
-            position: 'top-right',
-            duration: 2000
-        });
+        mostrarToastPedido('success', respuesta.message || 'Pedido guardado correctamente.');
     }).fail(function(xhr) {
         mostrarErrorAjax(xhr, 'No se pudo guardar el pedido.');
     }).always(function() {
@@ -465,10 +463,7 @@ function eliminarPedido(id) {
                 return;
             }
             listarPedidos();
-            showToast.success(respuesta.message || 'Pedido eliminado correctamente.', {
-                position: 'top-right',
-                duration: 2000
-            });
+            mostrarToastPedido('success', respuesta.message || 'Pedido eliminado correctamente.');
         }).fail(function(xhr) {
             mostrarErrorAjax(xhr, 'No se pudo eliminar el pedido.');
         });
@@ -479,17 +474,76 @@ function eliminarPedido(id) {
 // cambiar estatus
 // -------------------------------------------------------------------------------------------------
 function cambiarEstatusPedido(id) {
+    $.ajax({
+        url: 'app/controllers/PedidoController.php',
+        type: 'POST',
+        dataType: 'json',
+        data: { action: 'detalle', id_pedido: id }
+    }).done(function(respuesta) {
+        if (!respuesta.success) {
+            mostrarToastErrorPedido(respuesta.message || 'No se pudo cargar el detalle del pedido.');
+            return;
+        }
+
+        confirmarCambioEstatusPedido(id, respuesta.data);
+    }).fail(function(xhr) {
+        mostrarErrorAjax(xhr, 'No se pudo cargar el detalle del pedido.');
+    });
+}
+
+function confirmarCambioEstatusPedido(id, detalle) {
+    var hoy = new Date();
+    var fechaActual = hoy.getFullYear() + '-' +
+        String(hoy.getMonth() + 1).padStart(2, '0') + '-' +
+        String(hoy.getDate()).padStart(2, '0');
+
     Swal.fire({
-        title: 'Cambiar estatus del pedido',
-        input: 'select',
-        inputOptions: {
-            2: 'Entregado/Listo',
-            3: 'Cancelado'
-        },
-        inputPlaceholder: 'Seleccione un estatus',
+        title: 'Revisar pedido #' + escaparHtml(id),
+        html: '<p>Contenido del pedido antes de cambiar el estatus:</p>' +
+            construirTablaDetallePedido(detalle) +
+            '<div style="text-align: left;">' +
+                '<label for="estatusPedido">Nuevo estatus</label>' +
+                '<select id="estatusPedido" class="form-control">' +
+                    '<option value="">Seleccione un estatus</option>' +
+                    '<option value="2">Entregado/Listo</option>' +
+                    '<option value="3">Cancelado</option>' +
+                '</select>' +
+                '<div id="grupoFechaEntregaPedido" style="display: none; margin-top: 15px;">' +
+                    '<label for="fechaEntregaPedido">Fecha de entrega</label>' +
+                    '<input type="date" id="fechaEntregaPedido" class="form-control" value="' + fechaActual + '">' +
+                '</div>' +
+            '</div>',
         showCancelButton: true,
         confirmButtonText: 'Cambiar estatus',
-        cancelButtonText: 'Cancelar'
+        cancelButtonText: 'Cancelar',
+        width: 'min(900px, 95vw)',
+        didOpen: function() {
+            var estatus = document.getElementById('estatusPedido');
+            var grupoFecha = document.getElementById('grupoFechaEntregaPedido');
+            var fechaEntrega = document.getElementById('fechaEntregaPedido');
+
+            estatus.addEventListener('change', function() {
+                grupoFecha.style.display = estatus.value === '2' ? 'block' : 'none';
+            });
+        },
+        preConfirm: function() {
+            var estatus = document.getElementById('estatusPedido').value;
+            var fechaEntrega = document.getElementById('fechaEntregaPedido').value;
+
+            if (!estatus) {
+                Swal.showValidationMessage('Selecciona el nuevo estatus del pedido.');
+                return false;
+            }
+            if (estatus === '2' && !fechaEntrega) {
+                Swal.showValidationMessage('Selecciona la fecha de entrega.');
+                return false;
+            }
+
+            return {
+                id_estatus: estatus,
+                fecha_entrega: estatus === '2' ? fechaEntrega : null
+            };
+        }
     }).then(function(resultado) {
         if (!resultado.isConfirmed || !resultado.value) {
             return;
@@ -502,7 +556,8 @@ function cambiarEstatusPedido(id) {
             data: {
                 action: 'cambiarEstatus',
                 id: id,
-                id_estatus: resultado.value
+                id_estatus: resultado.value.id_estatus,
+                fecha_entrega: resultado.value.fecha_entrega
             }
         }).done(function(respuesta) {
             if (!respuesta.success) {
@@ -510,12 +565,100 @@ function cambiarEstatusPedido(id) {
                 return;
             }
             listarPedidos();
-            showToast.success(respuesta.message || 'Estatus actualizado correctamente.', {
-                position: 'top-right',
-                duration: 2000
-            });
+            mostrarToastPedido('success', respuesta.message || 'Estatus actualizado correctamente.');
         }).fail(function(xhr) {
             mostrarErrorAjax(xhr, 'No se pudo cambiar el estatus.');
         });
     });
+}
+
+function visualizarPedido(id) {
+    $.ajax({
+        url: 'app/controllers/PedidoController.php',
+        type: 'POST',
+        dataType: 'json',
+        data: { action: 'detalle', id_pedido: id }
+    }).done(function(respuesta) {
+        if (!respuesta.success) {
+            mostrarToastErrorPedido(respuesta.message || 'No se pudo cargar el detalle del pedido.');
+            return;
+        }
+
+        var pedido = pedidos.find(function(item) {
+            return String(item.id) === String(id);
+        });
+        var informacionPedido = pedido
+            ? '<div style="text-align: left;">' +
+                '<p><strong>Cliente:</strong> ' + escaparHtml(pedido.cliente_completo || pedido.cliente || 'No disponible') + '</p>' +
+                '<p><strong>Vendedor:</strong> ' + escaparHtml(pedido.vendedor_completo || pedido.vendedor || 'No disponible') + '</p>' +
+                '<p><strong>Fecha del pedido:</strong> ' + escaparHtml(formatearFechaPedido(pedido.fecha)) + '</p>' +
+                '<p><strong>Fecha de entrega:</strong> ' + escaparHtml(formatearFechaPedido(pedido.fecha_entrega)) + '</p>' +
+                '<p><strong>Estatus:</strong> ' + escaparHtml(pedido.estatus || 'No disponible') + '</p>' +
+            '</div>'
+            : '<p>No se pudo encontrar la información general del pedido.</p>';
+
+        Swal.fire({
+            title: 'Detalle del pedido #' + escaparHtml(id),
+            html: informacionPedido + construirTablaDetallePedido(
+                respuesta.data,
+                pedido ? pedido.total : null
+            ),
+            showCloseButton: true,
+            confirmButtonText: 'Cerrar',
+            width: 'min(900px, 95vw)'
+        });
+    }).fail(function(xhr) {
+        mostrarErrorAjax(xhr, 'No se pudo cargar el detalle del pedido.');
+    });
+}
+
+function formatearFechaPedido(fecha) {
+    if (!fecha) {
+        return 'No registrada';
+    }
+
+    var coincidencia = Validaciones.expresiones.fechaIso.exec(String(fecha));
+    return coincidencia
+        ? coincidencia[3] + '/' + coincidencia[2] + '/' + coincidencia[1]
+        : String(fecha);
+}
+
+function construirTablaDetallePedido(detalle, total) {
+    var filas = '';
+    $.each(detalle || [], function(indice, item) {
+        var nombre = item.producto || '';
+        if (item.presentacion || item.medida) {
+            nombre += ' (' + [item.presentacion, item.medida].filter(Boolean).join(' ') + ')';
+        }
+
+        var cantidad = Number(item.cantidad);
+        var precio = Number(item.precio_unitario);
+        var subtotal = Number(item.subtotal);
+        filas += '<tr>' +
+            '<td>' + escaparHtml(nombre) + '</td>' +
+            '<td>' + cantidad + '</td>' +
+            '<td>$' + precio.toFixed(2) + '</td>' +
+            '<td>$' + subtotal.toFixed(2) + '</td>' +
+            '</tr>';
+    });
+
+    if (!filas) {
+        filas = '<tr><td colspan="4">Este pedido no tiene productos registrados.</td></tr>';
+    }
+
+    var filaTotal = '';
+    if (total !== null && total !== undefined && isFinite(Number(total))) {
+        filaTotal = '<tfoot><tr>' +
+            '<th colspan="3" style="text-align: right;">Total a pagar</th>' +
+            '<th>$' + Number(total).toFixed(2) + '</th>' +
+            '</tr></tfoot>';
+    }
+
+    return '<div style="max-height: 260px; max-width: 100%; overflow: auto;">' +
+        '<table class="table table-bordered table-striped" style="min-width: 640px; white-space: nowrap; margin-bottom: 0;">' +
+            '<thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>' +
+            '<tbody>' + filas + '</tbody>' +
+            filaTotal +
+        '</table>' +
+    '</div>';
 }

@@ -8,7 +8,7 @@
 
     <!-- <script src="resources/library/plugins/jquery-3.3.1/jquery-3.3.1.min.js"></script> -->
 
-<link href="resources/library/plugins/material-icons/material-icons.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css">
 
     <!-- Bootstrap Core Css -->
     <link href="resources/library/plugins/bootstrap/css/bootstrap.css" rel="stylesheet">
@@ -36,13 +36,6 @@
     <script src="resources/library/plugins/jquery-toast-plugin/1.3.2/dist/jquery.toast.min.js"></script>
     <script src="resources/library/plugins/jquery-validation/1.19.5/jquery.validate.min.js"></script>
     <script src="resources/library/plugins/jquery-validation/1.19.5/messages_es.min.js"></script>
-
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#0d6efd">
-
-
-    <link rel="icon" sizes="192x192" href="public/img/icon/tp.png">
-    <link rel="apple-touch-icon" href="public/img/icon/tp.png">
 
 </head>
 

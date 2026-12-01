@@ -49,7 +49,7 @@ class ConfiguracionModel extends Conexion {
 
     public function registroExiste($tabla, $id) {
         $tablasPermitidas = ['categoria', 'subcategoria', 'unidad_medida', 'presentacion', 'linea_producto'];
-        if (!in_array($tabla, $tablasPermitidas, true) || !$this->idValido($id)) {
+        if (!in_array($tabla, $tablasPermitidas, true)) {
             return ['success' => false];
         }
 
@@ -66,93 +66,77 @@ class ConfiguracionModel extends Conexion {
     public function crearCategoria() {
         return $this->guardar(
             'INSERT INTO categoria (categoria) VALUES (?)',
-            [$this->nombre]
+            [$this->getNombre()]
         );
     }
 
     public function editarCategoria() {
         return $this->editar(
             'UPDATE categoria SET categoria = ? WHERE id = ?',
-            [$this->nombre, $this->id]
+            [$this->getNombre(), $this->getId()]
         );
     }
 
     public function crearSubcategoria() {
-        if (!$this->idValido($this->idCategoria)) {
-            return ['success' => false];
-        }
-
         return $this->guardar(
             'INSERT INTO subcategoria (id_categoria, sub_categoria) VALUES (?, ?)',
-            [(int)$this->idCategoria, $this->nombre]
+            [(int)$this->getIdCategoria(), $this->getNombre()]
         );
     }
 
     public function editarSubcategoria() {
-        if (!$this->idValido($this->idCategoria)) {
-            return ['success' => false];
-        }
-
         return $this->editar(
             'UPDATE subcategoria SET id_categoria = ?, sub_categoria = ? WHERE id = ?',
-            [(int)$this->idCategoria, $this->nombre, $this->id]
+            [(int)$this->getIdCategoria(), $this->getNombre(), $this->getId()]
         );
     }
 
     public function crearMedida() {
         return $this->guardar(
             'INSERT INTO unidad_medida (medida) VALUES (?)',
-            [$this->nombre]
+            [$this->getNombre()]
         );
     }
 
     public function editarMedida() {
         return $this->editar(
             'UPDATE unidad_medida SET medida = ? WHERE id = ?',
-            [$this->nombre, $this->id]
+            [$this->getNombre(), $this->getId()]
         );
     }
 
     public function crearPresentacion() {
         return $this->guardar(
             'INSERT INTO presentacion (contenido) VALUES (?)',
-            [$this->nombre]
+            [$this->getNombre()]
         );
     }
 
     public function editarPresentacion() {
         return $this->editar(
             'UPDATE presentacion SET contenido = ? WHERE id = ?',
-            [$this->nombre, $this->id]
+            [$this->getNombre(), $this->getId()]
         );
     }
 
     public function crearLinea() {
-        if (!$this->idValido($this->idSubcategoria)) {
-            return ['success' => false];
-        }
-
         return $this->guardar(
             'INSERT INTO linea_producto (nombre, id_subcategoria) VALUES (?, ?)',
-            [$this->nombre, (int)$this->idSubcategoria]
+            [$this->getNombre(), (int)$this->getIdSubcategoria()]
         );
     }
 
     public function editarLinea() {
-        if (!$this->idValido($this->idSubcategoria)) {
-            return ['success' => false];
-        }
-
         return $this->editar(
             'UPDATE linea_producto SET nombre = ?, id_subcategoria = ? WHERE id = ?',
-            [$this->nombre, (int)$this->idSubcategoria, $this->id]
+            [$this->getNombre(), (int)$this->getIdSubcategoria(), $this->getId()]
         );
     }
 
     // FASE 4: Eliminación y utilidades de persistencia
     public function eliminar($tabla, $id) {
         $tablasPermitidas = ['categoria', 'subcategoria', 'unidad_medida', 'presentacion', 'linea_producto'];
-        if (!in_array($tabla, $tablasPermitidas, true) || !$this->idValido($id)) {
+        if (!in_array($tabla, $tablasPermitidas, true)) {
             return ['success' => false];
         }
 
@@ -173,18 +157,10 @@ class ConfiguracionModel extends Conexion {
     }
 
     private function guardar($sql, $parametros) {
-        if (trim((string)$this->nombre) === '') {
-            return ['success' => false];
-        }
-
         return $this->ejecutar($sql, $parametros);
     }
 
     private function editar($sql, $parametros) {
-        if (trim((string)$this->nombre) === '' || !$this->idValido($this->id)) {
-            return ['success' => false];
-        }
-
         return $this->ejecutar($sql, $parametros);
     }
 
@@ -198,7 +174,4 @@ class ConfiguracionModel extends Conexion {
         }
     }
 
-    private function idValido($id) {
-        return filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false;
-    }
 }

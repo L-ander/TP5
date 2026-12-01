@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <link rel="stylesheet" href="public/css/personal.css"> 
 <section class="content">
     <div class="container-fluid">
@@ -24,12 +24,9 @@
                             </li>
                         </ul>
                         
-                        <div>
-                            <button type="button" class="btn btn-success btn-circle waves-effect" title="Nuevo Personal">
-                                <i class="material-icons">add</i>
-                            </button> <b style="margin-left:10px; margin-right:20px;">Nuevo Personal</b>
-
-                        </div>
+                        <button type="button" class="btn btn-success waves-effect" title="Nuevo Personal">
+                            <i class="material-icons">add</i> Nuevo personal
+                        </button>
                     </div>
 
                     <div class="body tab-content">
@@ -80,5 +77,5 @@
 </section>
 
 <?php include 'app/views/page/personal/modales.php'; ?>
-<script src="public/js/validaciones.js"></script>
-<script src="public/js/personal.js"></script>
+<script src="public/js/validaciones.js?v=2"></script>
+<script src="public/js/personal.js?v=2"></script>

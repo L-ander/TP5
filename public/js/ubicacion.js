@@ -14,7 +14,7 @@ var tablaCiudadesModulo;
 
 if ($.validator && !$.validator.methods.nombreUbicacion) {
     $.validator.addMethod('nombreUbicacion', function(value, element) {
-        return this.optional(element) || /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test($.trim(value));
+        return this.optional(element) || Validaciones.expresiones.nombreUbicacion.test($.trim(value));
     }, 'Ingrese un nombre válido.');
 }
 
@@ -48,7 +48,6 @@ function configurarValidacionUbicacion(selector, rules, messages, submitHandler)
         },
         submitHandler: submitHandler
     });
-    ValidacionTiempoReal.activar(selector);
 }
 
 function reiniciarFormularioUbicacion(modal) {

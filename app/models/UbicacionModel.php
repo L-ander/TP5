@@ -103,7 +103,7 @@ class UbicacionModel extends Conexion {
         try {
             $sql = "INSERT INTO estado (nombre) VALUES (:nombre)";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(':nombre', $this->nombre, PDO::PARAM_STR);
+            $stmt->bindValue(':nombre', $this->getNombre(), PDO::PARAM_STR);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -115,8 +115,8 @@ class UbicacionModel extends Conexion {
         try {
             $sql = "INSERT INTO municipio (nombre, id_estado) VALUES (:nombre, :id_estado)";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(':nombre', $this->nombre, PDO::PARAM_STR);
-            $stmt->bindParam(':id_estado', $this->id_estado, PDO::PARAM_INT);
+            $stmt->bindValue(':nombre', $this->getNombre(), PDO::PARAM_STR);
+            $stmt->bindValue(':id_estado', $this->getIdEstado(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -129,9 +129,9 @@ class UbicacionModel extends Conexion {
         try {
             $sql = "INSERT INTO parroquia (nombre, id_municipio, id_estado) VALUES (:nombre, :id_municipio, :id_estado)";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(':nombre', $this->nombre, PDO::PARAM_STR);
-            $stmt->bindParam(':id_municipio', $this->id_municipio, PDO::PARAM_INT);
-            $stmt->bindParam(':id_estado', $this->id_estado, PDO::PARAM_INT);
+            $stmt->bindValue(':nombre', $this->getNombre(), PDO::PARAM_STR);
+            $stmt->bindValue(':id_municipio', $this->getIdMunicipio(), PDO::PARAM_INT);
+            $stmt->bindValue(':id_estado', $this->getIdEstado(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -144,10 +144,10 @@ class UbicacionModel extends Conexion {
         try {
             $sql = "UPDATE parroquia SET nombre = :nombre, id_municipio = :id_municipio, id_estado = :id_estado WHERE id = :id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(':nombre', $this->nombre, PDO::PARAM_STR);
-            $stmt->bindParam(':id_municipio', $this->id_municipio, PDO::PARAM_INT);
-            $stmt->bindParam(':id_estado', $this->id_estado, PDO::PARAM_INT);
-            $stmt->bindParam(':id', $this->id, PDO::PARAM_INT);
+            $stmt->bindValue(':nombre', $this->getNombre(), PDO::PARAM_STR);
+            $stmt->bindValue(':id_municipio', $this->getIdMunicipio(), PDO::PARAM_INT);
+            $stmt->bindValue(':id_estado', $this->getIdEstado(), PDO::PARAM_INT);
+            $stmt->bindValue(':id', $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {
@@ -160,7 +160,7 @@ class UbicacionModel extends Conexion {
         try {
             $sql = "DELETE FROM parroquia WHERE id = :id";
             $stmt = parent::conectar()->prepare($sql);
-            $stmt->bindParam(':id', $this->id, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $this->getId(), PDO::PARAM_INT);
             $stmt->execute();
             return array('success' => true);
         } catch (Exception $e) {

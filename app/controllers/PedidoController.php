@@ -24,7 +24,40 @@ class PedidoController extends BaseController {
     // listar
     // -------------------------------------------------------------------------------------------------
     protected function ordenes($data) {
-        return $this->respuesta($this->modelo->listarOrdenes(), 'Error al obtener los pedidos');
+        $draw = isset($data['draw']) ? max(1, intval($data['draw'])) : 1;
+        $start = isset($data['start']) ? max(0, intval($data['start'])) : 0;
+        $length = isset($data['length']) ? intval($data['length']) : 10;
+        $searchValue = isset($data['search']['value']) ? trim((string)$data['search']['value']) : '';
+
+        $orderColumn = 0;
+        $orderDirection = 'DESC';
+        if (isset($data['order'][0]['column'])) {
+            $orderColumn = intval($data['order'][0]['column']);
+        }
+        if (isset($data['order'][0]['dir']) && strtolower($data['order'][0]['dir']) === 'asc') {
+            $orderDirection = 'ASC';
+        }
+
+        $resultado = $this->modelo->listarOrdenesServidor(
+            $draw,
+            $start,
+            $length,
+            $searchValue,
+            $orderColumn,
+            $orderDirection
+        );
+
+        if (!$resultado['success']) {
+            return $this->jsonResponse([
+                'draw' => $draw,
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+                'error' => 'Error al obtener los pedidos'
+            ], 500);
+        }
+
+        return $this->jsonResponse($resultado['datos']);
     }
 
     protected function productos($data) {
@@ -276,6 +309,7 @@ class PedidoController extends BaseController {
     protected function cambiarEstatus($data) {
         $idPedido = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT);
         $idEstatus = filter_var($data['id_estatus'] ?? null, FILTER_VALIDATE_INT);
+        $fechaEntrega = $data['fecha_entrega'] ?? null;
 
         if ($idPedido === false || $idPedido <= 0 || !in_array($idEstatus, [2, 3], true)) {
             return $this->jsonResponse([
@@ -284,7 +318,24 @@ class PedidoController extends BaseController {
             ], 422);
         }
 
-        $resultado = $this->modelo->cambiarEstatusPedido($idPedido, $idEstatus);
+        if ($idEstatus === 2) {
+            if (!is_string($fechaEntrega) ||
+                !preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaEntrega) ||
+                !checkdate(
+                    (int)substr($fechaEntrega, 5, 2),
+                    (int)substr($fechaEntrega, 8, 2),
+                    (int)substr($fechaEntrega, 0, 4)
+                )) {
+                return $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Selecciona una fecha de entrega válida.'
+                ], 422);
+            }
+        } else {
+            $fechaEntrega = null;
+        }
+
+        $resultado = $this->modelo->cambiarEstatusPedido($idPedido, $idEstatus, $fechaEntrega);
         if (!empty($resultado['success']) && $resultado['filasAfectadas'] !== 1) {
             return $this->jsonResponse([
                 'success' => false,

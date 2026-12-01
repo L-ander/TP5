@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <section class="content">
     <div class="container-fluid">
         <div class="bloque-encabezado">
@@ -85,6 +85,7 @@
                     </div>
 
                     <h4>Detalle del pedido</h4>
+                    
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -139,8 +140,5 @@
     </div>
 </div>
 
-<link href="resources/library/plugins/toastjs-notifications/1.16.0/dist/toast-notifications.min.css" rel="stylesheet">
-<script src="resources/library/plugins/toastjs-notifications/1.16.0/dist/toast-notifications.min.js"></script>
-
-<script src="public/js/validaciones.js"></script>
-<script src="public/js/pedidos.js?v=17"></script>
+<script src="public/js/validaciones.js?v=2"></script>
+<script src="public/js/pedidos.js?v=25"></script>

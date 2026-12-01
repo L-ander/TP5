@@ -12,9 +12,9 @@
 }
 
 body {
-    background-color: var(--celeste-fondo);
+    background-color: var(--bg-light);
     font-family: 'Roboto', Arial, sans-serif;
-    color: var(--texto-oscuro);
+    color: var(--text-main);
     margin: 0;
 }
 
@@ -212,6 +212,77 @@ body {
 .sidebar .menu .list li a:hover i {
     color: var(--naranja-main);
     transform: translateX(3px);
+}
+
+.sidebar .menu .list .menu-configuracion-toggle {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 20px;
+    color: var(--text-main);
+    background: transparent;
+    border: 0;
+    border-left: 4px solid transparent;
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.menu-configuracion-toggle > i:first-child {
+    flex: 0 0 24px;
+    line-height: 24px;
+    margin: 0 12px 0 0;
+    color: var(--text-muted);
+}
+
+.menu-configuracion-toggle > span {
+    flex: 1;
+    line-height: 1.4;
+}
+
+.menu-configuracion-toggle:hover,
+.menu-configuracion-toggle:focus-visible,
+.menu-configuracion.is-open > .menu-configuracion-toggle {
+    background-color: var(--celeste-light);
+    color: var(--celeste-dark);
+    border-left-color: var(--naranja-main);
+    outline: none;
+}
+
+.menu-configuracion-chevron {
+    margin-left: auto;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.menu-configuracion.is-open .menu-configuracion-chevron {
+    transform: rotate(180deg);
+}
+
+.menu-configuracion-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0 8px;
+}
+
+.menu-configuracion-list[hidden] {
+    display: none !important;
+}
+
+.sidebar .menu .list .menu-configuracion-list li a {
+    min-height: 42px;
+    padding-left: 56px;
+    font-size: 13px;
+}
+
+.sidebar .menu .list .menu-configuracion-list li a[aria-current="page"] {
+    background-color: var(--celeste-light);
+    color: var(--celeste-dark);
+    border-left-color: var(--naranja-main);
 }
 
 /* Footer del Sidebar (Legal) */

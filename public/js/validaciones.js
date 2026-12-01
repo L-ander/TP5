@@ -1,24 +1,44 @@
 const Validaciones = {
+    expresiones: {
+        cedula: /^[0-9]{7,10}$/,
+        nombreApellido: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,25}$/,
+        telefono: /^(?:\+58|0)(?:412|414|424|416|426|422|251)\d{7}$/,
+        entero: /^[0-9]+$/,
+        username: /^[a-zA-Z0-9_]{4,15}$/,
+        password: /^(?=.*\d)(?=.*[\u0021-\u002b\u003c-\u0040])(?=.*[A-Z])(?=.*[a-z])\S{8,16}$/,
+        passwordConfiguracion: /^(?=.*\d)(?=.*[\W_])(?=.*[A-Z])(?=.*[a-z])\S{8,16}$/,
+        nombreCliente: /^\p{L}[\p{L}\p{M}]*(?: +\p{L}[\p{L}\p{M}]*)*$/u,
+        nombreUbicacion: /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u,
+        textoNoVacio: /.*\S+.*/,
+        precioProducto: /^(?=.*[1-9])\d+(?:\.\d{1,6})?$/,
+        noDigitosGlobal: /[^0-9]/g,
+        espaciosGlobales: /\s+/g,
+        apostrofeGlobal: /'/g,
+        cerosDecimalesFinales: /(\.\d*?)0+$/,
+        puntoFinal: /\.$/,
+        espacio: /\s/,
+        espaciosInvalidos: /^\s|\s$|\s{2,}/,
+        fechaIso: /^(\d{4})-(\d{2})-(\d{2})$/
+    },
     cedula: function(valor) {
         // Solo numeros, longitud estricta de 7 a 10 dígitos.
         const num = parseInt(valor, 10);
-        return /^[0-9]{7,10}$/.test(valor) && num >= 5000000;
+        return Validaciones.expresiones.cedula.test(valor) && num >= 5000000;
     },
     nombre: function(valor) {
         // Letras con acentos, de 2 a 25 caracteres
-        return /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,25}$/.test(valor) && valor.trim().length > 0;
+        return Validaciones.expresiones.nombreApellido.test(valor) && valor.trim().length > 0;
     },
     apellido: function(valor) {
         // Letras con acentos, de 2 a 25 caracteres
-        return /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,25}$/.test(valor) && valor.trim().length > 0;
+        return Validaciones.expresiones.nombreApellido.test(valor) && valor.trim().length > 0;
     },
     telefono: function(valor) {
         // El telefono (prefijo + exactamente 7 dígitos)
-        const regex = /^(?:\+58|0)(?:412|414|424|416|426|422|251)\d{7}$/;
-        return regex.test(valor);
+        return Validaciones.expresiones.telefono.test(valor);
     },
     numeroEnteroPositivo: function(valor) {
-        return /^[0-9]+$/.test(String(valor)) &&
+        return Validaciones.expresiones.entero.test(String(valor)) &&
             Number.isSafeInteger(Number(valor)) &&
             Number(valor) > 0 &&
             Number(valor) <= 1000000;
@@ -26,12 +46,14 @@ const Validaciones = {
     
     username: function(valor) {
         // Alfanumerico, entre 4 y 15 caracteres
-        return /^[a-zA-Z0-9_]{4,15}$/.test(valor);
+        return Validaciones.expresiones.username.test(valor);
+    },
+    passwordConfiguracion: function(valor) {
+        return Validaciones.expresiones.passwordConfiguracion.test(valor);
     },
     password: function(valor) {
         // 8 a 16 caracteres, 1 mayuscula, 1 minuscula, 1 numero, 1 caracter especial
-        const regex = /^(?=.*\d)(?=.*[\u0021-\u002b\u003c-\u0040])(?=.*[A-Z])(?=.*[a-z])\S{8,16}$/;
-        return regex.test(valor);
+        return Validaciones.expresiones.password.test(valor);
     }
 };
 
@@ -45,17 +67,6 @@ function toggleError(input, isValid, errorId) {
     }
 
 }
-
-const ValidacionTiempoReal = {
-    activar: function(selector) {
-        const $formulario = $(selector);
-
-        $formulario.find('input, select, textarea').on('keyup change', function() {
-            const validador = $formulario.data('validator');
-            if (validador) validador.element(this);
-        });
-    }
-};
 
 if (typeof jQuery !== 'undefined' &&
     jQuery.fn.validate &&

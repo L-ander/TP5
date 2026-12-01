@@ -27,7 +27,7 @@
 
 				$stmt = $conex->prepare($sql);
 				// Bind con la variable que recibe el input (username)
-				$stmt->bindparam(":username", $this->usuario, PDO::PARAM_STR);
+				$stmt->bindValue(":username", $this->getloginuser(), PDO::PARAM_STR);
 
 				$stmt->execute();
 				$data = $stmt->fetchAll(PDO::FETCH_ASSOC);

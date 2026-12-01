@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <style>
     .config-tabs { margin-bottom: 20px; }
     .config-tabs > li > a { font-weight: bold; color: #555; }
@@ -30,7 +30,7 @@
             <div class="body tab-content">
                 <!-- Fase 1: unidades de medida -->
                 <div role="tabpanel" class="tab-pane fade in active" id="configMedidas">
-                    <div class="config-toolbar"><button class="btn btn-success js-nueva-config" data-tabla="unidad_medida"><i class="material-icons">add</i> Nueva unidad</button></div>
+                    <div class="config-toolbar"><button type="button" class="btn btn-success waves-effect js-nueva-config" data-tabla="unidad_medida"><i class="material-icons">add</i> Nueva unidad</button></div>
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped" id="tablaMedidas">
                             <thead>
@@ -42,7 +42,7 @@
                 </div>
                 <!-- Fase 2: categorías y subcategorías -->
                 <div role="tabpanel" class="tab-pane fade" id="configCategorias">
-                    <div class="config-toolbar"><button class="btn btn-success js-nueva-config" data-tabla="categoria"><i class="material-icons">add</i> Nueva categoría</button></div>
+                    <div class="config-toolbar"><button type="button" class="btn btn-success waves-effect js-nueva-config" data-tabla="categoria"><i class="material-icons">add</i> Nueva categoría</button></div>
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped" id="tablaCategorias">
                             <thead>
@@ -53,7 +53,7 @@
                     </div>
                 </div>
                 <div role="tabpanel" class="tab-pane fade" id="configSubcategorias">
-                    <div class="config-toolbar"><button class="btn btn-success js-nueva-config" data-tabla="subcategoria"><i class="material-icons">add</i> Nueva subcategoría</button></div>
+                    <div class="config-toolbar"><button type="button" class="btn btn-success waves-effect js-nueva-config" data-tabla="subcategoria"><i class="material-icons">add</i> Nueva subcategoría</button></div>
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped" id="tablaSubcategorias">
                             <thead>
@@ -65,7 +65,7 @@
                 </div>
                 <!-- Fase 3: líneas y presentaciones -->
                 <div role="tabpanel" class="tab-pane fade" id="tab_lineas">
-                    <div class="config-toolbar"><button class="btn btn-success js-nueva-pl" data-tabla="linea_producto"><i class="material-icons">add</i> Nueva Línea de Producto</button></div>
+                    <div class="config-toolbar"><button type="button" class="btn btn-success waves-effect js-nueva-pl" data-tabla="linea_producto"><i class="material-icons">add</i> Nueva línea de producto</button></div>
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped" id="tablaLineas">
                             <thead>
@@ -76,7 +76,7 @@
                     </div>
                 </div>
                 <div role="tabpanel" class="tab-pane fade" id="tab_presentaciones">
-                    <div class="config-toolbar"><button class="btn btn-success js-nueva-pl" data-tabla="presentacion"><i class="material-icons">add</i> Nueva Presentación</button></div>
+                    <div class="config-toolbar"><button type="button" class="btn btn-success waves-effect js-nueva-pl" data-tabla="presentacion"><i class="material-icons">add</i> Nueva presentación</button></div>
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped" id="tablaPresentaciones">
                             <thead>
@@ -98,8 +98,8 @@
         <div class="modal-body">
             <form id="formConfiguracion">
                 <input type="hidden" id="configId"><input type="hidden" id="configTabla">
-                <div id="grupoCategoria" class="form-group" style="display:none;"><label for="id_categoria">Categoría</label><select class="form-control" id="id_categoria" name="id_categoria" required></select></div>
-                <div class="form-group"><label for="configNombre">Nombre</label><input type="text" class="form-control" id="configNombre" name="nombre" maxlength="40" required></div>
+                <div id="grupoCategoria" class="form-group" style="display:none;"><label for="id_categoria">Categoría</label><select class="form-control" id="id_categoria" required></select></div>
+                <div class="form-group"><label for="configNombre">Nombre</label><input type="text" class="form-control" id="configNombre" maxlength="40" required></div>
             </form>
         </div>
         <div class="modal-footer"><button type="submit" form="formConfiguracion" class="btn btn-success">GUARDAR</button><button type="button" class="btn btn-default" data-dismiss="modal">CANCELAR</button></div>
@@ -107,5 +107,4 @@
 </div>
 
 <?php include 'app/views/page/inventario/modal_presentacion_linea.php'; ?>
-<script src="public/js/validaciones.js"></script>
 <script src="public/js/configuracion.js"></script>

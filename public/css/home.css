@@ -152,3 +152,255 @@
 
 }
 
+body {
+    background-color: var(--bg-light, #f8fafc);
+    color: var(--text-main, #334155);
+}
+
+.content .container-fluid {
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.content .bloque-encabezado,
+.contenedor-principal .bloque-encabezado {
+    min-height: 72px;
+    margin: 0 0 20px;
+    padding: 16px 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.08);
+}
+
+.bloque-encabezado h1,
+.bloque-encabezado h2 {
+    margin: 0;
+    color: #1e293b;
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.content .card,
+.contenedor-principal .card {
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.06);
+}
+
+.content .card > .body,
+.contenedor-principal .card > .body {
+    padding: 20px;
+}
+
+.content .form-group > label,
+.content form > label {
+    margin-bottom: 7px;
+    color: #334155;
+    font-weight: 600;
+}
+
+.content .form-control {
+    min-height: 40px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: none;
+    color: #334155;
+}
+
+.content .form-control:focus {
+    border-color: #29b6f6;
+    box-shadow: 0 0 0 3px rgba(41, 182, 246, 0.14);
+}
+
+.content .btn:not(.btn-circle) {
+    min-height: 38px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.content .table {
+    margin-bottom: 0;
+}
+
+.content .table > thead > tr > th {
+    background: #e1f5fe;
+    color: #334155;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.content .table > tbody > tr > td {
+    vertical-align: middle;
+}
+
+.content .table-hover > tbody > tr:hover {
+    background-color: #f8fafc;
+}
+
+.fila-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tarjeta {
+    min-width: 0;
+}
+
+.clientes-tabla-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#tablaclientes {
+    width: 100% !important;
+    min-width: 1120px;
+    table-layout: auto;
+}
+
+#tablaclientes th,
+#tablaclientes td {
+    white-space: nowrap;
+}
+
+#tablaclientes td:nth-child(9) {
+    min-width: 200px;
+    max-width: 280px;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+#tablaclientes td:last-child > div {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+
+.reportes-filtro-card {
+    margin-bottom: 20px;
+}
+
+.reportes-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.reportes-grid-filtros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 16px;
+}
+
+.reportes-grid-fechas {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    align-items: end;
+    margin-top: 16px;
+}
+
+.reportes-campo label {
+    display: block;
+    margin-bottom: 7px;
+    color: #334155;
+    font-weight: 600;
+}
+
+.reportes-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+}
+
+.reportes-periodos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.reportes-panel {
+    border-radius: 10px;
+    border-color: #e2e8f0;
+    box-shadow: 0 2px 8px rgba(30, 41, 59, 0.04);
+}
+
+.reportes-panel-cabecera {
+    background: #f1f8fc;
+}
+
+.reportes-panel-cabecera h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.reportes-panel-cabecera small {
+    color: #64748b;
+}
+
+.reportes-panel-cuerpo {
+    padding: 14px;
+}
+
+.reportes-vacio {
+    padding: 18px 0;
+    color: #64748b;
+    text-align: center;
+}
+
+.reportes-tabla > thead > tr > th {
+    white-space: nowrap;
+}
+
+.btn-pdf,
+.btn-pdf:hover,
+.btn-pdf:focus {
+    background-color: #e85d5d;
+    border-color: #e85d5d;
+    color: #fff;
+}
+
+@media (max-width: 1100px) {
+    .reportes-grid-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reportes-grid-fechas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reportes-acciones {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+
+    .reportes-periodos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .content .container-fluid {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .content .card > .body,
+    .contenedor-principal .card > .body {
+        padding: 15px;
+    }
+
+    .fila-tarjetas,
+    .reportes-grid-filtros,
+    .reportes-grid-fechas,
+    .reportes-periodos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reportes-acciones {
+        grid-column: auto;
+        justify-content: stretch;
+    }
+
+    .reportes-acciones .btn {
+        flex: 1 1 100%;
+    }
+}
+

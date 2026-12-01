@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="public/css/home.css">
+<link rel="stylesheet" href="public/css/home.css?v=2">
 <section class="content">
     <div class="container-fluid">
         <div class="bloque-encabezado">
@@ -21,6 +21,12 @@
                             </li>
                         </ul>
 
+                            <button type="button" class="btn btn-success waves-effect" data-toggle="modal" data-target="#modalRol" id="abrirModal">
+                                <i class="material-icons">add</i> Nuevo rol
+                            </button>
+                            <button type="button" class="btn btn-success waves-effect" id="btnNuevoTipoPersonal" style="display:none;">
+                                <i class="material-icons">add</i> Nuevo cargo
+                            </button>
 
                             <!-- Se usar para abrir el modal editar, no abre el modal con jQuery x.x -->
                             <button type="hidden" style="display: none;" data-toggle="modal" data-target="#modalEditarRol" id="abrirModalEditar"> </button>
@@ -31,35 +37,22 @@
                         <div class="body tab-content">
                             <!-- Fase 1: listado y gestión de roles -->
                             <div role="tabpanel" class="tab-pane fade in active" id="tab_productos">
-                                <div style="margin-left: 15px; ">
-                                    <button type="button" class="btn btn-success btn-circle waves-effect" data-toggle="modal" data-target="#modalRol" id="abrirModal">
-                                        <i class="material-icons">add</i>
-                                    </button> <b style="margin-left:10px;">Nuevo Rol</b>
+                                <div class="body table-responsive">
+                                    <table class="table" id="tabla">
+                                        <thead>
+                                            <tr>
+                                                <th> N </th>
+                                                <th> Nombre </th>
+                                                <th> Opciones </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
                                 </div>
-
-                            <div class="body table-responsive">
-                            <table class="table" id="tabla">
-                                <thead>
-                                    <tr>
-                                        <th> N </th>
-                                        <th> Nombre </th>
-                                        <th> Opciones </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-
-                                </tbody>
-                            </table>
-                            </div>
                             </div>
 
                             <!-- Fase 2: cargos de personal asociados a los permisos -->
                             <div role="tabpanel" class="tab-pane fade" id="tabTiposPersonal">
-                            <div style="margin-bottom: 15px;">
-                                <button type="button" class="btn btn-success waves-effect" id="btnNuevoTipoPersonal">
-                                    <i class="material-icons">add</i> NUEVO CARGO
-                                </button>
-                            </div>
                             <div class="table-responsive">
                                 <table class="table table-bordered table-striped table-hover" id="tablaTiposPersonalTable">
                                     <thead>
@@ -92,5 +85,6 @@
 <!-- Formularios de alta y edición de roles/permisos -->
 <?php include 'app/views/page/permisos/modal.php'; ?>
 <?php include 'app/views/page/personal/modal_tipo_personal.php'; ?>
-<script src="public/js/permisos.js"></script>
-<script src="public/js/configuracion_usuarios.js"></script>
+<script src="public/js/validaciones.js?v=2"></script>
+<script src="public/js/permisos.js?v=3"></script>
+<script src="public/js/configuracion_usuarios.js?v=2"></script>
