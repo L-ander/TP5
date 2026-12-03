@@ -208,7 +208,7 @@ const Validaciones = {
             total > 0;
     },
     configurarProductoPedidoRequerido: function(requerido) {
-        const $producto = jQuery('#id_producto');
+        const $producto = jQuery('#buscar_producto');
         if (requerido) $producto.rules('add', { required: true });
         else $producto.rules('remove', 'required');
     },

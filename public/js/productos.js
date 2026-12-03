@@ -77,9 +77,6 @@ $(document).ready(function() {
     });
 
     // Datos iniciales de la vista
-    cargarLineas();
-    cargarPresentaciones();
-    cargarMedidas();
     listar();
 
     if (window.location.hash) {
@@ -113,78 +110,56 @@ $(document).ready(function() {
 
 
 
-// FASE 2: Catálogos usados por los formularios
-function cargarLineas() {
-    $.ajax({
-        url: 'app/controllers/ProductoController.php',
-        type: 'POST',
-        dataType: 'json',
-        data: { action: 'cargarLineas' }
-    })
-    .done(function(data) {
-        if (data.success) {
-            var options = '<option value="">-- Seleccione Línea --</option>';
-            $.each(data.datos, function(index, val) {
-                options += '<option value="' + val.id + '">' + val.nombre + '</option>';
-            });
-            $('#id_linea').html(options);
-            $('#id_lineaEditar').html(options);
-        } else {
-            console.error('Error cargando líneas:', data);
-        }
-    })
-    .fail(function(jqXHR, textStatus, errorThrown) {
-        console.error('AJAX error cargarLineas:', textStatus, errorThrown);
-    });
-}
+// FASE 2: Búsqueda de catálogos mientras se escribe
+$(document).on('input change', '.buscar-catalogo', function() {
+    var $input = $(this);
+    var texto = $.trim($input.val());
+    var $hidden = $($input.data('hidden'));
+    var $datalist = $('#' + $input.attr('list'));
+    var catalogo = $input.data('catalogo') || {};
+    var clave = texto.toLowerCase();
+    var solicitud = ($input.data('solicitud') || 0) + 1;
 
-function cargarPresentaciones() {
-    $.ajax({
-        url: 'app/controllers/ProductoController.php',
-        type: 'POST',
-        dataType: 'json',
-        data: { action: 'cargarPresentaciones' }
-    })
-    .done(function(data) {
-        if (data.success) {
-            var options = '<option value="">-- Seleccione Presentación --</option>';
-            $.each(data.datos, function(index, val) {
-                options += '<option value="' + val.id + '">' + val.contenido + '</option>';
-            });
-            $('#presentacion').html(options);
-            $('#presentacionEditar').html(options);
-        } else {
-            console.error('Error cargando presentaciones:', data);
-        }
-    })
-    .fail(function(jqXHR, textStatus, errorThrown) {
-        console.error('AJAX error cargarPresentaciones:', textStatus, errorThrown);
-    });
-}
+    $input.data('solicitud', solicitud);
+    clearTimeout($input.data('temporizador'));
+    $hidden.val(catalogo[clave] || '');
 
-function cargarMedidas() {
-    $.ajax({
-        url: 'app/controllers/ProductoController.php',
-        type: 'POST',
-        dataType: 'json',
-        data: { action: 'cargarMedidas' }
-    })
-    .done(function(data) {
-        if (data.success) {
-            var options = '<option value="">-- Unidad de Medida --</option>';
-            $.each(data.datos, function(index, val) {
-                options += '<option value="' + val.id + '">' + val.medida + '</option>';
+    if (!texto) {
+        $datalist.empty();
+        return;
+    }
+
+    $input.data('temporizador', setTimeout(function() {
+        $.ajax({
+            url: 'app/controllers/ProductoController.php',
+            type: 'POST',
+            dataType: 'json',
+            data: { action: 'buscarCatalogo', tipo: $input.data('tipo'), texto: texto }
+        })
+        .done(function(respuesta) {
+            if ($input.data('solicitud') !== solicitud) return;
+            if (!respuesta.success) {
+                console.error('Error al buscar en el catálogo:', respuesta.msj);
+                return;
+            }
+
+            catalogo = {};
+            $datalist.empty();
+            $.each(respuesta.datos, function(_, item) {
+                var valor = String(item.texto);
+                catalogo[$.trim(valor).toLowerCase()] = item.id;
+                $('<option>').val(valor).appendTo($datalist);
             });
-            $('#id_medida').html(options);
-            $('#id_medidaEditar').html(options);
-        } else {
-            console.error('Error cargando medidas:', data);
-        }
-    })
-    .fail(function(jqXHR, textStatus, errorThrown) {
-        console.error('AJAX error cargarMedidas:', textStatus, errorThrown);
-    });
-}
+            $input.data('catalogo', catalogo);
+            $hidden.val(catalogo[$.trim($input.val()).toLowerCase()] || '');
+        })
+        .fail(function(jqXHR, textStatus, errorThrown) {
+            if ($input.data('solicitud') === solicitud) {
+                console.error('AJAX error buscarCatalogo:', textStatus, errorThrown);
+            }
+        });
+    }, 250));
+});
 
 // FASE 3: Consulta y visualización del listado
 function listar() {
@@ -308,8 +283,11 @@ function crear() {
 function limpiarFormularioNuevo() {
     $('#nombre').val('');
     $('#id_linea').val('');
+    $('#buscar_linea').val('');
     $('#presentacion').val('');
+    $('#buscar_presentacion').val('');
     $('#id_medida').val('');
+    $('#buscar_medida').val('');
     $('#precio').val('');
 }
 
@@ -329,8 +307,11 @@ $(document).on('click', 'button.boton-update', function() {
             $('#idProducto').val(product.id);
             $('#nombreEditar').val(product.nombre);
             $('#id_lineaEditar').val(product.id_linea);
+            $('#buscar_lineaEditar').val(product.nombre_linea);
             $('#presentacionEditar').val(product.presentacion);
+            $('#buscar_presentacionEditar').val(product.nombre_presentacion);
             $('#id_medidaEditar').val(product.id_medida);
+            $('#buscar_medidaEditar').val(product.nombre_medida);
             $('#precioEditar').val(product.precio);
             $('#abrirModalEditar').click();
         } else {

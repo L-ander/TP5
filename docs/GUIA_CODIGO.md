@@ -353,15 +353,12 @@ Maneja toda la interaccion del modulo productos.
 
 Funciones importantes:
 
-- `cargarProductos()`
-- `cargarNombres()`
-- `cargarPresentaciones()`
-- `cargarSelects()`
-- `guardarProducto()`
-- `editarProducto(id)`
-- `eliminarProducto(id)`
-- `guardarNombre()`
-- `guardarPresentacion()`
+- `listar()`
+- `crear()`
+- `editar()`
+- `eliminar(id, $boton)`
+
+Los campos de linea, presentacion y unidad de medida buscan coincidencias en la base de datos mientras se escribe. El texto se muestra en un `input` con `datalist` y el ID seleccionado se conserva en un campo oculto.
 
 ### `app/controllers/ProductoController.php`
 
@@ -378,26 +375,22 @@ Eso significa que si llega `action = listar`, llama al metodo `listar()`.
 Acciones principales:
 
 - `listar`
+- `buscarCatalogo`
 - `crear`
 - `consultar`
 - `editar`
 - `eliminar`
-- `listarNombresSelect`
-- `crearNombre`
-- `eliminarNombre`
-- `listarPresentacionesSelect`
-- `crearPresentacion`
-- `eliminarPresentacion`
 
 ### `app/models/ProductoModel.php`
 
 Trabaja con:
 
 - `producto`
-- `nombre_producto`
+- `linea_producto`
 - `presentacion`
+- `unidad_medida`
 
-Tambien contiene `ensureSchema()`, que crea tablas si no existen y ajusta la precision del precio.
+`buscarCatalogo()` consulta estos catálogos con `LIKE` y limita las sugerencias a 10 resultados.
 
 ## 10. Ordenes
 
@@ -496,6 +489,7 @@ El precio unitario:
 - Se carga automaticamente desde el producto.
 - Es solo lectura.
 - No se puede modificar desde el formulario.
+- Cliente, vendedor y producto se buscan mientras se escribe; el modal compartido conserva los IDs seleccionados para crear y editar.
 
 ### `app/controllers/PedidoController.php`
 
@@ -505,11 +499,14 @@ Acciones:
 
 - `ordenes`: lista ordenes disponibles.
 - `productos`: lista productos disponibles.
+- `buscarCatalogo`: busca clientes, vendedores o productos para las sugerencias del formulario.
 - `detalle`: lista productos de una orden.
 - `agregar`: agrega producto a una orden.
 - `eliminar`: elimina producto del detalle.
 
 ### `app/models/PedidoModel.php`
+
+`buscarCatalogo()` consulta la base de datos con `LIKE` y limita las sugerencias a 10 resultados.
 
 Trabaja con:
 

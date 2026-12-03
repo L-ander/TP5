@@ -62,18 +62,22 @@
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="id_cliente">Cliente</label>
-                                <select class="form-control" name="id_cliente" id="id_cliente" >
-                                    <option value="">Seleccione un cliente</option>
-                                </select>
+                                <label for="buscar_cliente">Cliente</label>
+                                <input type="text" class="form-control buscar-catalogo-pedido" name="id_cliente"
+                                       id="buscar_cliente" data-tipo="cliente" data-hidden="#id_cliente"
+                                       list="lista_clientes" placeholder="Escribe para buscar cliente..." autocomplete="off">
+                                <input type="hidden" id="id_cliente">
+                                <datalist id="lista_clientes"></datalist>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="id_vendedor">Vendedor</label>
-                                <select class="form-control" name="id_vendedor" id="id_vendedor" >
-                                    <option value="">Seleccione un vendedor</option>
-                                </select>
+                                <label for="buscar_vendedor">Vendedor</label>
+                                <input type="text" class="form-control buscar-catalogo-pedido" name="id_vendedor"
+                                       id="buscar_vendedor" data-tipo="vendedor" data-hidden="#id_vendedor"
+                                       list="lista_vendedores" placeholder="Escribe para buscar vendedor..." autocomplete="off">
+                                <input type="hidden" id="id_vendedor">
+                                <datalist id="lista_vendedores"></datalist>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -89,10 +93,12 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="id_producto">Producto</label>
-                                <select class="form-control" name="id_producto" id="id_producto">
-                                    <option value="">Seleccione un producto</option>
-                                </select>
+                                <label for="buscar_producto">Producto</label>
+                                <input type="text" class="form-control buscar-catalogo-pedido" name="id_producto"
+                                       id="buscar_producto" data-tipo="producto" data-hidden="#id_producto"
+                                       list="lista_productos" placeholder="Escribe para buscar producto..." autocomplete="off">
+                                <input type="hidden" id="id_producto">
+                                <datalist id="lista_productos"></datalist>
                             </div>
                         </div>
                         <div class="col-md-3">
@@ -140,5 +146,5 @@
     </div>
 </div>
 
-<script src="public/js/validaciones.js?v=6"></script>
-<script src="public/js/pedidos.js?v=26"></script>
+<script src="public/js/validaciones.js?v=7"></script>
+<script src="public/js/pedidos.js?v=27"></script>

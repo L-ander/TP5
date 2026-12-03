@@ -202,6 +202,31 @@
 			}
 		}
 
+		public function buscarCatalogo($tipo, $texto) {
+			try {
+				$catalogos = [
+					'linea' => ['tabla' => 'linea_producto', 'campo' => 'nombre'],
+					'presentacion' => ['tabla' => 'presentacion', 'campo' => 'contenido'],
+					'medida' => ['tabla' => 'unidad_medida', 'campo' => 'medida']
+				];
+
+				if (!isset($catalogos[$tipo])) {
+					return ['success' => false, 'error' => 'Catálogo no válido'];
+				}
+
+				$tabla = $catalogos[$tipo]['tabla'];
+				$campo = $catalogos[$tipo]['campo'];
+				$sql = "SELECT id, {$campo} AS texto FROM {$tabla} WHERE {$campo} LIKE :texto ORDER BY {$campo} ASC LIMIT 10";
+				$stmt = parent::conectar()->prepare($sql);
+				$stmt->bindValue(':texto', '%' . $texto . '%', PDO::PARAM_STR);
+				$stmt->execute();
+
+				return ['success' => true, 'datos' => $stmt->fetchAll(PDO::FETCH_ASSOC)];
+			} catch (Exception $e) {
+				return ['success' => false, 'error' => $e->getMessage()];
+			}
+		}
+
 		// FASE 5: Edición y eliminación
 		public function editar() {
 			try {

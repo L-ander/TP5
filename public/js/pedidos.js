@@ -80,21 +80,19 @@ $(function() {
         }
     });
 
-    cargarClientes();
-    cargarVendedores();
-    cargarProductos();
-
     $('#btnNuevoPedido').on('click', nuevoPedido);
     $('#btnAgregarItem').on('click', function() {
-        var productoValido = $('#id_producto').valid();
+        var productoValido = $('#buscar_producto').valid();
         var cantidadValida = $('#cantidad').valid();
+
+        if (productoValido && !$('#id_producto').val()) {
+            Validaciones.mostrarErrorPedido('id_producto', 'Selecciona un producto de las sugerencias.');
+            return;
+        }
 
         if (productoValido && cantidadValida) {
             agregarItem();
         }
-    });
-    $('#id_producto').on('change', function() {
-        actualizarPrecio();
     });
 
     $('#tablaPedidos').on('click', '.js-editar-pedido', function() {
@@ -139,78 +137,78 @@ function mostrarErrorAjax(xhr, mensaje) {
     mostrarToastErrorPedido(respuesta.message || mensaje);
 }
 
-function cargarClientes() {
-    $.ajax({
-        url: 'app/controllers/OrdenController.php',
-        type: 'POST',
-        dataType: 'json',
-        data: { action: 'clientes' }
-    }).done(function(respuesta) {
-        if (!respuesta.success) {
-            mostrarToastErrorPedido(respuesta.message || 'No se pudieron cargar los clientes.');
-            return;
-        }
-
-        var opciones = '<option value="">Seleccione un cliente</option>';
-        $.each(respuesta.data, function(indice, cliente) {
-            opciones += '<option value="' + cliente.id + '">' +
-                escaparHtml(cliente.nombre + ' ' + cliente.apellido) + '</option>';
-        });
-        $('#id_cliente').html(opciones);
-    }).fail(function(xhr) {
-        mostrarErrorAjax(xhr, 'No se pudieron cargar los clientes.');
+function limpiarBusquedaCatalogosPedido() {
+    $('#formPedido .buscar-catalogo-pedido').each(function() {
+        var $input = $(this);
+        $input.data('solicitud', ($input.data('solicitud') || 0) + 1);
+        clearTimeout($input.data('temporizador'));
+        $input.removeData('catalogo resultados');
+        $('#' + $input.attr('list')).empty();
     });
+    productosDisponibles = [];
+    $('#precio_unitario').val('');
 }
 
-function cargarVendedores() {
-    $.ajax({
-        url: 'app/controllers/OrdenController.php',
-        type: 'POST',
-        dataType: 'json',
-        data: { action: 'vendedores' }
-    }).done(function(respuesta) {
-        if (!respuesta.success) {
-            mostrarToastErrorPedido(respuesta.message || 'No se pudieron cargar los vendedores.');
-            return;
-        }
+$(document).on('input change', '.buscar-catalogo-pedido', function() {
+    var $input = $(this);
+    var texto = $.trim($input.val());
+    var $hidden = $($input.data('hidden'));
+    var $datalist = $('#' + $input.attr('list'));
+    var catalogo = $input.data('catalogo') || {};
+    var solicitud = ($input.data('solicitud') || 0) + 1;
+    var seleccionado = catalogo[texto.toLowerCase()];
 
-        var opciones = '<option value="">Seleccione un vendedor</option>';
-        $.each(respuesta.data, function(indice, vendedor) {
-            opciones += '<option value="' + vendedor.id + '">' +
-                escaparHtml(vendedor.nombre + ' ' + vendedor.apellido) + '</option>';
-        });
-        $('#id_vendedor').html(opciones);
-    }).fail(function(xhr) {
-        mostrarErrorAjax(xhr, 'No se pudieron cargar los vendedores.');
-    });
-}
+    $input.data('solicitud', solicitud);
+    clearTimeout($input.data('temporizador'));
+    $hidden.val(seleccionado ? seleccionado.id : '');
 
-function cargarProductos() {
-    $.ajax({
-        url: 'app/controllers/PedidoController.php',
-        type: 'POST',
-        dataType: 'json',
-        data: { action: 'productos' }
-    }).done(function(respuesta) {
-        if (!respuesta.success) {
-            mostrarToastErrorPedido(respuesta.message || 'No se pudieron cargar los productos.');
-            return;
-        }
+    if ($input.data('tipo') === 'producto') {
+        productosDisponibles = $input.data('resultados') || [];
+        actualizarPrecio();
+    }
 
-        productosDisponibles = respuesta.data;
-        var opciones = '<option value="">Seleccione un producto</option>';
-        $.each(productosDisponibles, function(indice, producto) {
-            var descripcion = producto.nombre;
-            if (producto.presentacion || producto.medida) {
-                descripcion += ' (' + [producto.presentacion, producto.medida].filter(Boolean).join(' ') + ')';
+    if (!texto) {
+        $input.data('catalogo', {});
+        $input.data('resultados', []);
+        $datalist.empty();
+        return;
+    }
+
+    $input.data('temporizador', setTimeout(function() {
+        $.ajax({
+            url: 'app/controllers/PedidoController.php',
+            type: 'POST',
+            dataType: 'json',
+            data: { action: 'buscarCatalogo', tipo: $input.data('tipo'), texto: texto }
+        }).done(function(respuesta) {
+            if ($input.data('solicitud') !== solicitud) return;
+            if (!respuesta.success) {
+                console.error('Error al buscar en el catálogo:', respuesta.message);
+                return;
             }
-            opciones += '<option value="' + producto.id + '">' + escaparHtml(descripcion) + '</option>';
+
+            catalogo = {};
+            $datalist.empty();
+            $.each(respuesta.datos, function(_, item) {
+                catalogo[$.trim(item.texto).toLowerCase()] = item;
+                $('<option>').val(item.texto).appendTo($datalist);
+            });
+            $input.data('catalogo', catalogo);
+            $input.data('resultados', respuesta.datos);
+            seleccionado = catalogo[$.trim($input.val()).toLowerCase()];
+            $hidden.val(seleccionado ? seleccionado.id : '');
+
+            if ($input.data('tipo') === 'producto') {
+                productosDisponibles = respuesta.datos;
+                actualizarPrecio();
+            }
+        }).fail(function(xhr, textStatus, errorThrown) {
+            if ($input.data('solicitud') === solicitud) {
+                console.error('AJAX error buscarCatalogo:', textStatus, errorThrown);
+            }
         });
-        $('#id_producto').html(opciones);
-    }).fail(function(xhr) {
-        mostrarErrorAjax(xhr, 'No se pudieron cargar los productos.');
-    });
-}
+    }, 250));
+});
 
 // -------------------------------------------------------------------------------------------------
 // listar
@@ -226,6 +224,7 @@ function listarPedidos() {
 // -------------------------------------------------------------------------------------------------
 function nuevoPedido() {
     $('#formPedido')[0].reset();
+    limpiarBusquedaCatalogosPedido();
     $('#formPedido').validate().resetForm();
     Validaciones.configurarProductoPedidoRequerido(true);
     $('#id_pedido').val('');
@@ -256,11 +255,14 @@ function editarPedido(id) {
     }
 
     $('#formPedido')[0].reset();
+    limpiarBusquedaCatalogosPedido();
     $('#formPedido').validate().resetForm();
     Validaciones.configurarProductoPedidoRequerido(false);
     $('#id_pedido').val(pedido.id);
     $('#id_cliente').val(pedido.id_cliente);
+    $('#buscar_cliente').val(pedido.cliente_completo || pedido.cliente || '');
     $('#id_vendedor').val(pedido.id_vendedor);
+    $('#buscar_vendedor').val(pedido.vendedor_completo || pedido.vendedor || '');
     $('#fecha').val(pedido.fecha);
     $('#id_estatus').val(pedido.id_estatus);
     $('#tituloFormularioPedido').text('Editar pedido');
@@ -397,6 +399,15 @@ function eliminarItem(indice) {
 // guardar
 // -------------------------------------------------------------------------------------------------
 function guardarPedido() {
+    if (!$('#id_cliente').val()) {
+        Validaciones.mostrarErrorPedido('id_cliente', 'Selecciona un cliente de las sugerencias.');
+        return;
+    }
+    if (!$('#id_vendedor').val()) {
+        Validaciones.mostrarErrorPedido('id_vendedor', 'Selecciona un vendedor de las sugerencias.');
+        return;
+    }
+
     $('#btnGuardarPedido').prop('disabled', true);
     $.ajax({
         url: 'app/controllers/PedidoController.php',

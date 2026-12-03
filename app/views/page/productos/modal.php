@@ -23,9 +23,11 @@
                                     <i class="material-icons">list</i>
                                 </span>
                                 <div class="form-line">
-                                    <select class="form-control" id="id_linea" name="id_linea">
-                                        <option value="">-- Seleccione Línea --</option>
-                                    </select>
+                                    <input type="text" class="form-control buscar-catalogo" id="buscar_linea" name="id_linea"
+                                           data-tipo="linea" data-hidden="#id_linea" list="lista_lineas"
+                                           placeholder="Escribir para buscar línea..." autocomplete="off">
+                                    <input type="hidden" id="id_linea">
+                                    <datalist id="lista_lineas"></datalist>
                                 </div>
                             </div>
                         </div>
@@ -36,9 +38,11 @@
                                     <i class="material-icons">line_weight</i>
                                 </span>
                                 <div class="form-line">
-                                    <select class="form-control" id="presentacion" name="presentacion">
-                                        <option value="">-- Seleccione Presentación --</option>
-                                    </select>
+                                    <input type="text" class="form-control buscar-catalogo" id="buscar_presentacion" name="presentacion"
+                                           data-tipo="presentacion" data-hidden="#presentacion" list="lista_presentaciones"
+                                           placeholder="Escribir para buscar presentación..." autocomplete="off">
+                                    <input type="hidden" id="presentacion">
+                                    <datalist id="lista_presentaciones"></datalist>
                                 </div>
                             </div>
                         </div>
@@ -49,9 +53,11 @@
                                     <i class="material-icons">straighten</i>
                                 </span>
                                 <div class="form-line">
-                                    <select class="form-control" id="id_medida" name="id_medida">
-                                        <option value="">-- Unidad de Medida --</option>
-                                    </select>
+                                    <input type="text" class="form-control buscar-catalogo" id="buscar_medida" name="id_medida"
+                                           data-tipo="medida" data-hidden="#id_medida" list="lista_medidas"
+                                           placeholder="Escribir para buscar unidad..." autocomplete="off">
+                                    <input type="hidden" id="id_medida">
+                                    <datalist id="lista_medidas"></datalist>
                                 </div>
                             </div>
                         </div>
@@ -108,9 +114,11 @@
                                     <i class="material-icons">list</i>
                                 </span>
                                 <div class="form-line">
-                                    <select class="form-control" id="id_lineaEditar" name="id_linea">
-                                        <option value="">-- Seleccione Línea --</option>
-                                    </select>
+                                    <input type="text" class="form-control buscar-catalogo" id="buscar_lineaEditar" name="id_linea"
+                                           data-tipo="linea" data-hidden="#id_lineaEditar" list="lista_lineasEditar"
+                                           placeholder="Escribir para buscar línea..." autocomplete="off">
+                                    <input type="hidden" id="id_lineaEditar">
+                                    <datalist id="lista_lineasEditar"></datalist>
                                 </div>
                             </div>
                         </div>
@@ -121,9 +129,11 @@
                                     <i class="material-icons">line_weight</i>
                                 </span>
                                 <div class="form-line">
-                                    <select class="form-control" id="presentacionEditar" name="presentacion">
-                                        <option value="">-- Seleccione Presentación --</option>
-                                    </select>
+                                    <input type="text" class="form-control buscar-catalogo" id="buscar_presentacionEditar" name="presentacion"
+                                           data-tipo="presentacion" data-hidden="#presentacionEditar" list="lista_presentacionesEditar"
+                                           placeholder="Escribir para buscar presentación..." autocomplete="off">
+                                    <input type="hidden" id="presentacionEditar">
+                                    <datalist id="lista_presentacionesEditar"></datalist>
                                 </div>
                             </div>
                         </div>
@@ -136,9 +146,11 @@
                                     <i class="material-icons">straighten</i>
                                 </span>
                                 <div class="form-line">
-                                    <select class="form-control" id="id_medidaEditar" name="id_medida">
-                                        <option value="">-- Unidad de Medida --</option>
-                                    </select>
+                                    <input type="text" class="form-control buscar-catalogo" id="buscar_medidaEditar" name="id_medida"
+                                           data-tipo="medida" data-hidden="#id_medidaEditar" list="lista_medidasEditar"
+                                           placeholder="Escribir para buscar unidad..." autocomplete="off">
+                                    <input type="hidden" id="id_medidaEditar">
+                                    <datalist id="lista_medidasEditar"></datalist>
                                 </div>
                             </div>
                         </div>

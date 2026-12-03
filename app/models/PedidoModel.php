@@ -216,6 +216,66 @@ class PedidoModel extends Conexion {
         }
     }
 
+    public function buscarCatalogo($tipo, $texto) {
+        try {
+            $conexion = parent::conectar();
+
+            if ($tipo === 'cliente' || $tipo === 'vendedor') {
+                $tabla = $tipo === 'cliente' ? 'cliente' : 'personal';
+                $sql = "SELECT id, TRIM(CONCAT(COALESCE(nombre, ''), ' ', COALESCE(apellido, ''))) AS texto
+                        FROM {$tabla}
+                        WHERE CONCAT(COALESCE(nombre, ''), ' ', COALESCE(apellido, '')) LIKE :texto
+                        ORDER BY nombre ASC, apellido ASC
+                        LIMIT 10";
+                $stmt = $conexion->prepare($sql);
+                $stmt->bindValue(':texto', '%' . $texto . '%', PDO::PARAM_STR);
+                $stmt->execute();
+                return ['success' => true, 'datos' => $stmt->fetchAll(PDO::FETCH_ASSOC)];
+            }
+
+            if ($tipo !== 'producto') {
+                return ['success' => false, 'error' => 'Catálogo no válido'];
+            }
+
+            $sql = "SELECT p.id, p.nombre, COALESCE(pr.contenido, '') AS presentacion,
+                           COALESCE(um.medida, '') AS medida, p.precio
+                    FROM producto p
+                    LEFT JOIN presentacion pr ON p.presentacion = pr.id
+                    LEFT JOIN unidad_medida um ON p.id_medida = um.id
+                    WHERE p.nombre LIKE :nombre
+                       OR COALESCE(pr.contenido, '') LIKE :presentacion
+                       OR COALESCE(um.medida, '') LIKE :medida
+                    ORDER BY p.nombre ASC, pr.contenido ASC
+                    LIMIT 10";
+            $stmt = $conexion->prepare($sql);
+            $parametro = '%' . $texto . '%';
+            $stmt->bindValue(':nombre', $parametro, PDO::PARAM_STR);
+            $stmt->bindValue(':presentacion', $parametro, PDO::PARAM_STR);
+            $stmt->bindValue(':medida', $parametro, PDO::PARAM_STR);
+            $stmt->execute();
+
+            $datos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($datos as &$producto) {
+                $producto['texto'] = $producto['nombre'];
+                $atributos = [];
+                if ($producto['presentacion'] !== '') {
+                    $atributos[] = $producto['presentacion'];
+                }
+                if ($producto['medida'] !== '') {
+                    $atributos[] = $producto['medida'];
+                }
+                if ($atributos) {
+                    $producto['texto'] .= ' (' . implode(' ', $atributos) . ')';
+                }
+            }
+            unset($producto);
+
+            return ['success' => true, 'datos' => $datos];
+        } catch (Exception $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
     public function listarDetalle($idOrden) {
         try {
             $conexion = parent::conectar();

@@ -62,5 +62,5 @@
 
 <!-- Los scripts comparten los formularios del módulo; conservar este orden. -->
 <script src="public/js/validaciones.js?v=6"></script>
-<script src="public/js/productos.js?v=3"></script>
+<script src="public/js/productos.js?v=4"></script>
 <script src="public/js/subcategoria.js?v=3"></script>

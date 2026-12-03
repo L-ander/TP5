@@ -64,6 +64,33 @@ class PedidoController extends BaseController {
         return $this->respuesta($this->modelo->listarProductos(), 'Error al obtener los productos');
     }
 
+    protected function buscarCatalogo($data) {
+        $tipo = trim((string)($data['tipo'] ?? ''));
+        $texto = trim((string)($data['texto'] ?? ''));
+        if (!in_array($tipo, ['cliente', 'vendedor', 'producto'], true)) {
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'Catálogo no válido.'
+            ], 400);
+        }
+        if ($texto === '') {
+            return $this->jsonResponse(['success' => true, 'datos' => []]);
+        }
+
+        $resultado = $this->modelo->buscarCatalogo($tipo, $texto);
+        if (!$resultado['success']) {
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'Error al buscar en el catálogo.'
+            ], 500);
+        }
+
+        return $this->jsonResponse([
+            'success' => true,
+            'datos' => $resultado['datos']
+        ]);
+    }
+
     protected function detalle($data) {
         $idPedido = filter_var($data['id_pedido'] ?? null, FILTER_VALIDATE_INT);
         if ($idPedido === false || $idPedido <= 0) {

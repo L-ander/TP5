@@ -88,9 +88,6 @@
 
 
             
-            if (empty($nombre)) {
-                return $this->jsonResponse(['success' => false, 'msj' => 'El nombre del producto es obligatorio.'],400);
-            }
 
             //validar que el nombre no acepte unicamente espacios en blanco
 
@@ -98,7 +95,7 @@
                 return $this->jsonResponse(['success' => false, 'msj' => 'El nombre del producto no puede estar vacío o contener solo espacios en blanco.'],400);
             }
 
-            if (empty($nombre) || mb_strlen($nombre) > 40) {
+            if (mb_strlen($nombre) > 40) {
                 return $this->jsonResponse(['success' => false, 'msj' => 'El nombre del producto es inválido o excede los 40 caracteres.'],400);
             }
             if (empty($id_linea)) {
@@ -210,6 +207,25 @@
             }
         }
 
+        protected function buscarCatalogo($data) {
+            $tipo = trim($data['tipo'] ?? '');
+            $texto = trim($data['texto'] ?? '');
+
+            if ($texto === '') {
+                return $this->jsonResponse(['success' => true, 'datos' => []]);
+            }
+            if (!in_array($tipo, ['linea', 'presentacion', 'medida'], true)) {
+                return $this->jsonResponse(['success' => false, 'msj' => 'Catálogo no válido.'], 400);
+            }
+
+            $resultado = (new productoModel())->buscarCatalogo($tipo, $texto);
+            if (!$resultado['success']) {
+                return $this->jsonResponse(['success' => false, 'msj' => 'Error al buscar en el catálogo.'], 500);
+            }
+
+            return $this->jsonResponse(['success' => true, 'datos' => $resultado['datos']]);
+        }
+
 
 
 
@@ -258,7 +274,7 @@
                 return $this->jsonResponse(['success' => false, 'msj' => 'El nombre del producto es obligatorio.'],400);
             }
   
-            if (empty($nombre) || mb_strlen($nombre) > 40) {
+            if (mb_strlen($nombre) > 40) {
                 return $this->jsonResponse(['success' => false, 'msj' => 'El nombre del producto es inválido o excede los 40 caracteres.'],400);
             }
             if (empty($id_linea)) {
