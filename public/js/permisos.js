@@ -6,6 +6,7 @@ function mensajeErrorPermisos(jqXHR, mensaje) {
 }
 
 $(document).ready(function() {
+    Validaciones.configurarNombreRol('#nombre, #nombreEditar');
     tablaRoles = $('#tabla').DataTable({
         paging: true,
         searching: true,
@@ -104,8 +105,8 @@ $('#guardar').on('click', function() {
 function crear() {
     var nombre = $('#nombre').val();
 
-    if (!nombre.trim()) {
-        alert('Ingrese el nombre del rol');
+    if (!Validaciones.validarNombreRol(nombre)) {
+        alert(Validaciones.mensajes.permisos.nombreRol);
         return;
     }
 
@@ -168,20 +169,18 @@ function agregarModuloAPila(selectId, contenedorPilaId) {
     var idModulo = select.val();
     var nombreModulo = select.find('option:selected').text();
 
-    if (!idModulo) {
-        alert('Por favor seleccione un módulo.');
+    if (!Validaciones.esTextoNoVacio(String(idModulo || ''))) {
+        alert(Validaciones.mensajes.permisos.moduloVacio);
         return;
     }
 
-    var existe = false;
+    var modulosExistentes = [];
     $(contenedorPilaId + ' li').each(function() {
-        if ($(this).data('id') == idModulo) {
-            existe = true;
-        }
+        modulosExistentes.push(String($(this).data('id')));
     });
 
-    if (existe) {
-        alert('Este módulo ya ha sido agregado a la lista.');
+    if (Validaciones.moduloYaAsignado(modulosExistentes, idModulo)) {
+        alert(Validaciones.mensajes.permisos.moduloDuplicado);
         return;
     }
 
@@ -320,8 +319,8 @@ function editar() {
     var id = $('#idRol').val();
     var nombre = $('#nombreEditar').val();
 
-    if (!nombre.trim()) {
-        alert('Ingrese el nombre del rol');
+    if (!Validaciones.validarNombreRol(nombre)) {
+        alert(Validaciones.mensajes.permisos.nombreRol);
         return;
     }
 

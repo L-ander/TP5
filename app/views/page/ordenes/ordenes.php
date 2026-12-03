@@ -128,5 +128,5 @@
     </div>
 </div>
 
-<script src="public/js/validaciones.js?v=2"></script>
-<script src="public/js/ordenes.js?v=3"></script>
+<script src="public/js/validaciones.js?v=6"></script>
+<script src="public/js/ordenes.js?v=4"></script>

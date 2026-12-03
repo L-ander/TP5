@@ -62,7 +62,7 @@
                                     <i class="material-icons">attach_money</i>
                                 </span>
                                 <div class="form-line">
-                                    <input type="number" step="any" class="form-control" placeholder="Precio" id="precio" name="precio">
+                                    <input type="number" class="form-control" placeholder="Precio" id="precio" name="precio">
                                 </div>
                             </div>
                         </div>
@@ -149,7 +149,7 @@
                                     <i class="material-icons">attach_money</i>
                                 </span>
                                 <div class="form-line">
-                                    <input type="number" step="any" class="form-control" placeholder="Precio" id="precioEditar" name="precio">
+                                    <input type="number" class="form-control" placeholder="Precio" id="precioEditar" name="precio">
                                 </div>
                             </div>
                         </div>
@@ -198,7 +198,7 @@
                                     <i class="material-icons">shopping_basket</i>
                                 </span>
                                 <div class="form-line">
-                                    <input type="text" class="form-control" placeholder="Nombre" id="nombrePresentacion" name="nombre" maxlength="40">
+                                    <input type="text" class="form-control" placeholder="Nombre" id="nombrePresentacion" name="nombre">
                                 </div>
                             </div>
                         </div>
@@ -249,7 +249,7 @@
                                     <i class="material-icons">shopping_basket</i>
                                 </span>
                                 <div class="form-line">
-                                    <input type="text" class="form-control" placeholder="Nombre" id="nombreEditarSubcategoria" name="nombre" maxlength="40">
+                                    <input type="text" class="form-control" placeholder="Nombre" id="nombreEditarSubcategoria" name="nombre">
                                 </div>
                             </div>
                         </div>

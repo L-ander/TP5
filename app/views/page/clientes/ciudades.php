@@ -37,5 +37,5 @@
 </section>
 
 <?php include 'app/views/page/clientes/modal.php'; ?>
-<script src="public/js/validaciones.js?v=2"></script>
-<script src="public/js/ubicacion.js?v=2"></script>
+<script src="public/js/validaciones.js?v=6"></script>
+<script src="public/js/ubicacion.js?v=3"></script>

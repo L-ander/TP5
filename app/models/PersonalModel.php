@@ -67,6 +67,76 @@ class PersonalModel extends Conexion {
         }
     }
 
+    public function listarServidor($draw, $start, $length, $searchValue, $orderColumn, $orderDirection, $staffOnly = false) {
+        try {
+            $conexion = parent::conectar();
+            $from = " FROM personal p
+                      LEFT JOIN tipo_personal tp ON p.id_tipo_personal = tp.id";
+            $baseWhere = $staffOnly ? " WHERE p.id_tipo_personal <> 1" : "";
+            $totalStmt = $conexion->query("SELECT COUNT(*)" . $from . $baseWhere);
+            $total = (int)$totalStmt->fetchColumn();
+
+            $where = $baseWhere;
+            $params = [];
+            if ($searchValue !== '') {
+                $where .= ($where === '' ? " WHERE " : " AND ") .
+                    "(CAST(p.cedula AS CHAR) LIKE :search1
+                    OR CONCAT(p.nombre, ' ', p.apellido) LIKE :search2
+                    OR p.telefono LIKE :search3
+                    OR tp.nombre LIKE :search4
+                    OR CASE WHEN p.status = 1 THEN 'Activo' ELSE 'Inactivo' END LIKE :search5)";
+                for ($indice = 1; $indice <= 5; $indice++) {
+                    $params[':search' . $indice] = '%' . $searchValue . '%';
+                }
+            }
+
+            $stmtFiltered = $conexion->prepare("SELECT COUNT(*)" . $from . $where);
+            foreach ($params as $clave => $valor) {
+                $stmtFiltered->bindValue($clave, $valor, PDO::PARAM_STR);
+            }
+            $stmtFiltered->execute();
+            $filtered = (int)$stmtFiltered->fetchColumn();
+
+            $columnas = [
+                0 => 'p.cedula',
+                1 => "CONCAT(p.nombre, ' ', p.apellido)",
+                2 => 'p.telefono',
+                3 => 'tp.nombre',
+                4 => 'p.status'
+            ];
+            $columna = isset($columnas[$orderColumn]) ? $columnas[$orderColumn] : 'p.nombre';
+            $direccion = strtoupper($orderDirection) === 'ASC' ? 'ASC' : 'DESC';
+            $sql = "SELECT p.id, p.cedula, p.nombre, p.apellido, p.telefono, p.status,
+                           tp.nombre AS tipo_personal, p.id_tipo_personal"
+                . $from . $where . " ORDER BY " . $columna . " " . $direccion;
+            if ($length !== -1) {
+                $sql .= " LIMIT :length OFFSET :start";
+            }
+
+            $stmt = $conexion->prepare($sql);
+            foreach ($params as $clave => $valor) {
+                $stmt->bindValue($clave, $valor, PDO::PARAM_STR);
+            }
+            if ($length !== -1) {
+                $stmt->bindValue(':length', $length, PDO::PARAM_INT);
+                $stmt->bindValue(':start', $start, PDO::PARAM_INT);
+            }
+            $stmt->execute();
+
+            return [
+                'success' => true,
+                'datos' => [
+                    'draw' => (int)$draw,
+                    'recordsTotal' => $total,
+                    'recordsFiltered' => $filtered,
+                    'data' => $stmt->fetchAll(PDO::FETCH_ASSOC)
+                ]
+            ];
+        } catch (Exception $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
     public function existeCedula($idExcluir = null) {
         try {
             if ($idExcluir) {

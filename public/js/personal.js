@@ -44,11 +44,93 @@ $(document).ready(function () {
     }).then(r => r.isConfirmed && cb());
 
     // 3. Inicialización
+    Validaciones.configurarCamposPersonal();
+    const tablaPersonal = crearTablaPersonal('#tablaPersonal', false);
+    const tablaPersonalStaff = crearTablaPersonal('#tablaPersonalStaff', true);
     cargarCombos();
-    listarPersonal();
     iniciarValidacionesEnTiempoReal();
+    $('a[href="#tab_todos"], a[href="#tab_staff"]').on('shown.bs.tab', function(evento) {
+        const tablaActual = $(evento.target).attr('href') === '#tab_staff'
+            ? tablaPersonalStaff
+            : tablaPersonal;
+        tablaActual.columns.adjust().responsive.recalc();
+    });
 
     // 4. Funciones: Gestión de Personal
+    function crearTablaPersonal(selector, staff) {
+        return $(selector).DataTable({
+            processing: true,
+            serverSide: true,
+            responsive: true,
+            pageLength: 10,
+            order: [[1, 'asc']],
+            language: { url: 'resources/library/plugins/jquery-datatable/1.13.6/i18n/es-ES.json' },
+            ajax: {
+                url: 'app/controllers/PersonalController.php',
+                type: 'POST',
+                data: function(parametros) {
+                    parametros.action = 'listarServidor';
+                    parametros.staff = staff ? 1 : 0;
+                },
+                error: function(xhr) {
+                    console.error('Error al cargar personal:', xhr.responseText);
+                    alertErr('No se pudo cargar la lista de personal.');
+                }
+            },
+            columns: [
+                { data: 'cedula', render: $.fn.dataTable.render.text() },
+                {
+                    data: null,
+                    render: function(personal, tipo, fila) {
+                        return tipo === 'display'
+                            ? escaparHtmlPersonal(fila.nombre + ' ' + fila.apellido)
+                            : fila.nombre + ' ' + fila.apellido;
+                    }
+                },
+                { data: 'telefono', defaultContent: '-', render: function(valor, tipo) {
+                    return tipo === 'display' ? escaparHtmlPersonal(valor || '-') : (valor || '-');
+                } },
+                {
+                    data: 'tipo_personal',
+                    render: function(valor, tipo) {
+                        if (tipo !== 'display') return valor || '';
+                        return valor
+                            ? `<span class="label bg-blue">${escaparHtmlPersonal(valor)}</span>`
+                            : '<span class="label bg-grey">Sin Cargo</span>';
+                    }
+                },
+                {
+                    data: 'status',
+                    render: function(valor, tipo) {
+                        if (tipo !== 'display') return valor;
+                        return Number(valor) === 1
+                            ? '<span class="label bg-green">Activo</span>'
+                            : '<span class="label bg-red">Inactivo</span>';
+                    }
+                },
+                {
+                    data: null,
+                    orderable: false,
+                    searchable: false,
+                    render: function(personal) {
+                        const id = escaparHtmlPersonal(personal.id);
+                        return `
+                            <button class="btn btn-warning btn-xs waves-effect js-editar-personal" title="Editar" data-id="${id}">
+                                <i class="material-icons">edit</i>
+                            </button>
+                            <button class="btn btn-danger btn-xs waves-effect js-eliminar-personal" title="Eliminar" data-id="${id}" data-nombre="${escaparHtmlPersonal(personal.nombre)}" data-cedula="${escaparHtmlPersonal(personal.cedula)}">
+                                <i class="material-icons">delete</i>
+                            </button>`;
+                    }
+                }
+            ]
+        });
+    }
+
+    function escaparHtmlPersonal(valor) {
+        return $('<div>').text(valor == null ? '' : String(valor)).html();
+    }
+
     function cargarCombos() {
         api({ action: 'tipos_personal' }, function (res) {
             if (res.success) {
@@ -61,66 +143,8 @@ $(document).ready(function () {
     }
 
     function listarPersonal() {
-        api({ action: 'listar' }, function (res) {
-            if (res.success) {
-                let datosTodos = [];
-                let datosStaff = [];
-
-                res.data.forEach(p => {
-                    let estado = (p.status == 1)
-                        ? '<span class="label bg-green">Activo</span>'
-                        : '<span class="label bg-red">Inactivo</span>';
-
-                    let tipoPersonal = p.tipo_personal
-                        ? `<span class="label bg-blue">${p.tipo_personal}</span>`
-                        : '<span class="label bg-grey">Sin Cargo</span>';
-
-                    let botones = `
-                        <button class="btn btn-warning btn-xs waves-effect js-editar-personal" title="Editar" data-personal='${JSON.stringify(p).replace(Validaciones.expresiones.apostrofeGlobal, "'")}'>
-                            <i class="material-icons">edit</i>
-                        </button>
-                        <button class="btn btn-danger btn-xs waves-effect js-eliminar-personal" title="Eliminar" data-id="${p.id}" data-nombre="${p.nombre}" data-cedula="${p.cedula}">
-                            <i class="material-icons">delete</i>
-                        </button>`;
-
-                    let filaArray = [
-                        p.cedula,
-                        `${p.nombre} ${p.apellido}`,
-                        p.telefono || '-',
-                        tipoPersonal,
-                        estado,
-                        botones
-                    ];
-
-                    datosTodos.push(filaArray);
-
-                    if (p.id_tipo_personal != 1) {
-                        datosStaff.push(filaArray);
-                    }
-                });
-
-                // Configuración base de DataTables (LOCAL)
-                let dtConfig = {
-                    language: { url: 'resources/library/plugins/jquery-datatable/1.13.6/i18n/es-ES.json' },
-                    responsive: true,
-                    pageLength: 10,
-                    destroy: true,
-                    order: [[1, 'asc']]
-                };
-
-                // Inicializar y cargar datos en la tabla principal
-                let dtTodos = $('#tablaPersonal').DataTable(dtConfig);
-                dtTodos.clear();
-                dtTodos.rows.add(datosTodos);
-                dtTodos.draw();
-
-                // Inicializar y cargar datos en la tabla staff
-                let dtStaff = $('#tablaPersonalStaff').DataTable(dtConfig);
-                dtStaff.clear();
-                dtStaff.rows.add(datosStaff);
-                dtStaff.draw();
-            }
-        });
+        tablaPersonal.ajax.reload();
+        tablaPersonalStaff.ajax.reload();
     }
 
     function iniciarValidacionesEnTiempoReal() {
@@ -133,34 +157,23 @@ $(document).ready(function () {
 
         // Bloquea la tecla Espacio por completo en Cédula y Teléfono
         $('#cedula, #telefono').on('keydown', function (e) {
-            if (e.key === ' ' || e.code === 'Space') {
+            if (Validaciones.esTeclaEspacio(e)) {
                 e.preventDefault();
             }
         });
 
         ['cedula', 'nombre', 'apellido', 'telefono'].forEach(id => {
             $(`#${id}`).on('input blur', function () {
-                let valor = $(this).val();
+                const validacion = Validaciones.validarCampoPersonal(id, $(this).val());
+                if ($(this).val() !== validacion.valor) $(this).val(validacion.valor);
 
-                if (id === 'cedula' || id === 'telefono') {
-                    const sinEspacios = valor.replace(Validaciones.expresiones.espaciosGlobales, '');
-                    if (valor !== sinEspacios) {
-                        $(this).val(sinEspacios);
-                        valor = sinEspacios;
-                    }
-                }
-
-                if (valor === '') {
+                if (validacion.valor === '') {
                     estadoFormulario[id] = false;
                     if ($(this).data('tocado')) {
                         window.toggleError(this, false, `error-${id}`);
                     }
                 } else {
-                    const espaciosInvalidos = (id === 'cedula' || id === 'telefono')
-                        ? Validaciones.expresiones.espacio.test(valor)
-                        : Validaciones.expresiones.espaciosInvalidos.test(valor);
-
-                    estadoFormulario[id] = !espaciosInvalidos && Validaciones[id](valor);
+                    estadoFormulario[id] = validacion.valido;
                     window.toggleError(this, estadoFormulario[id], `error-${id}`);
                 }
                 verificarFormularioCompleto();
@@ -168,14 +181,14 @@ $(document).ready(function () {
         });
 
         $('#id_tipo_personal').on('change', function () {
-            estadoFormulario.tipo = $(this).val() !== '';
+            estadoFormulario.tipo = Validaciones.esTextoNoVacio(String($(this).val() || ''));
             window.toggleError(this, estadoFormulario.tipo, 'error-tipo');
             verificarFormularioCompleto();
         });
     }
 
     function verificarFormularioCompleto() {
-        $('#btnGuardarPersonal').prop('disabled', !Object.values(estadoFormulario).every(v => v));
+        $('#btnGuardarPersonal').prop('disabled', !Validaciones.formularioCompleto(estadoFormulario));
     }
 
     function resetearValidaciones() {
@@ -253,7 +266,11 @@ $(document).ready(function () {
     });
 
     $('#tablaPersonal, #tablaPersonalStaff').on('click', '.js-editar-personal', function () {
-        abrirModalEditar($(this).data('personal'));
+        const tablaActual = $(this).closest('table').DataTable();
+        const fila = $(this).closest('tr').hasClass('child')
+            ? $(this).closest('tr').prev()
+            : $(this).closest('tr');
+        abrirModalEditar(tablaActual.row(fila).data());
     });
 
     $('#tablaPersonal, #tablaPersonalStaff').on('click', '.js-eliminar-personal', function () {

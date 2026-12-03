@@ -191,34 +191,14 @@ class PedidoController extends BaseController {
             }
 
             $cantidad = filter_var($item['cantidad'] ?? null, FILTER_VALIDATE_INT);
-            if ($cantidad === false) {
+            if ($cantidad === false || $cantidad <= 0) {
                 return $this->jsonResponse([
                     'success' => false,
-                    'message' => 'La cantidad del producto número ' . $numeroItem . ' debe ser un número entero entre 1 y 1000000.'
-                ], 422);
-            }
-
-            if ($cantidad <= 0) {
-                return $this->jsonResponse([
-                    'success' => false,
-                    'message' => 'La cantidad del producto número ' . $numeroItem . ' debe ser un número entero entre 1 y 1000000.'
-                ], 422);
-            }
-
-            if ($cantidad > 1000000) {
-                return $this->jsonResponse([
-                    'success' => false,
-                    'message' => 'La cantidad del producto número ' . $numeroItem . ' debe ser un número entero entre 1 y 1000000.'
+                    'message' => 'La cantidad del producto número ' . $numeroItem . ' debe ser un entero positivo.'
                 ], 422);
             }
 
             $cantidadTotal = ($cantidadesPorProducto[$idProducto] ?? 0) + $cantidad;
-            if ($cantidadTotal > 1000000) {
-                return $this->jsonResponse([
-                    'success' => false,
-                    'message' => 'La cantidad total del producto número ' . $numeroItem . ' no puede superar 1000000.'
-                ], 422);
-            }
             $cantidadesPorProducto[$idProducto] = $cantidadTotal;
         }
 

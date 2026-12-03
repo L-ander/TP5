@@ -126,9 +126,8 @@ class PresentacionLineaApp {
         $('#formPresentacionLinea')[0].reset();
         $('#plId').val('');
         $('#plTabla').val(tabla);
-        $('#plNombre').attr('maxlength', tabla === 'linea_producto' ? 40 : 50);
+        Validaciones.configurarNombreCatalogo('#plNombre', tabla);
         $('#grupoPlSubcategoria').toggle(tabla === 'linea_producto');
-        $('#plSubcategoriaSelect').prop('required', tabla === 'linea_producto');
         $('#tituloPresentacionLinea').text('Nuevo ' + (tabla === 'linea_producto' ? 'Línea de Producto' : 'Presentación'));
         $('#modalPresentacionLinea').modal('show');
     }
@@ -155,11 +154,12 @@ class PresentacionLineaApp {
         };
         if (tabla === 'linea_producto') datos.id_subcategoria = $('#plSubcategoriaSelect').val();
         
-        if (!datos.nombre || (tabla === 'linea_producto' && !datos.id_subcategoria)) {
+        const validacion = Validaciones.validarCatalogo(tabla, datos);
+        if (!validacion.valido) {
             Swal.fire({
                 icon: 'warning',
                 title: 'Campos incompletos',
-                text: 'Por favor, complete todos los campos.'
+                text: validacion.mensaje
             });
             return;
         }

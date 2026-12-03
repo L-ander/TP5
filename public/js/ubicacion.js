@@ -12,44 +12,6 @@ function mostrarToastUbicacion(tipo, mensaje) {
 
 var tablaCiudadesModulo;
 
-if ($.validator && !$.validator.methods.nombreUbicacion) {
-    $.validator.addMethod('nombreUbicacion', function(value, element) {
-        return this.optional(element) || Validaciones.expresiones.nombreUbicacion.test($.trim(value));
-    }, 'Ingrese un nombre válido.');
-}
-
-function configurarValidacionUbicacion(selector, rules, messages, submitHandler) {
-    $(selector).validate({
-        rules: rules,
-        messages: messages,
-        errorElement: 'small',
-        errorClass: 'txt-error',
-        highlight: function(element) {
-            var $campo = $(element);
-            var $linea = $campo.closest('.form-line');
-            ($linea.length ? $linea : $campo.closest('.form-group')).css('border-bottom', '2px solid #F44336');
-        },
-        unhighlight: function(element) {
-            var $campo = $(element);
-            var $linea = $campo.closest('.form-line');
-            ($linea.length ? $linea : $campo.closest('.form-group')).css('border-bottom', '2px solid #4CAF50');
-        },
-        errorPlacement: function(error, element) {
-            error.css({
-                color: '#F44336',
-                display: 'block',
-                marginTop: '5px'
-            });
-            var $linea = element.closest('.form-line');
-            error.insertAfter($linea.length ? $linea : element);
-        },
-        invalidHandler: function() {
-            mostrarToastUbicacion('error', 'Completa los campos solicitados.');
-        },
-        submitHandler: submitHandler
-    });
-}
-
 function reiniciarFormularioUbicacion(modal) {
     $(modal).on('hidden.bs.modal', function() {
         var $formulario = $(this).find('form');
@@ -90,19 +52,7 @@ $(document).ready(function() {
     listarCiudadesModulo();
     cargarEstadosModulo();
 
-    configurarValidacionUbicacion('#formEstado', {
-        nombre: {
-            required: true,
-            nombreUbicacion: true,
-            maxlength: 50,
-            normalizer: function(value) { return $.trim(value); }
-        }
-    }, {
-        nombre: {
-            required: 'El nombre del estado es obligatorio.',
-            maxlength: 'El nombre del estado no puede exceder los 50 caracteres.'
-        }
-    }, function(form) {
+    Validaciones.configurarUbicacion('#formEstado', 'estado', function(form) {
         var nombre = $.trim($(form).find('[name="nombre"]').val());
         $.ajax({
             url: 'app/controllers/UbicacionController.php',
@@ -123,21 +73,7 @@ $(document).ready(function() {
         });
     });
 
-    configurarValidacionUbicacion('#formMunicipio', {
-        id_estado: { required: true },
-        nombre: {
-            required: true,
-            nombreUbicacion: true,
-            maxlength: 50,
-            normalizer: function(value) { return $.trim(value); }
-        }
-    }, {
-        id_estado: { required: 'Seleccione un estado.' },
-        nombre: {
-            required: 'El nombre del municipio es obligatorio.',
-            maxlength: 'El nombre del municipio no puede exceder los 50 caracteres.'
-        }
-    }, function(form) {
+    Validaciones.configurarUbicacion('#formMunicipio', 'municipio', function(form) {
         var idEstado = $(form).find('[name="id_estado"]').val();
         var nombre = $.trim($(form).find('[name="nombre"]').val());
         $.ajax({
@@ -161,23 +97,7 @@ $(document).ready(function() {
         });
     });
 
-    configurarValidacionUbicacion('#formCiudad', {
-        id_estado: { required: true },
-        id_municipio: { required: true },
-        nombre_ciudad: {
-            required: true,
-            nombreUbicacion: true,
-            maxlength: 26,
-            normalizer: function(value) { return $.trim(value); }
-        }
-    }, {
-        id_estado: { required: 'Seleccione un estado.' },
-        id_municipio: { required: 'Seleccione un municipio.' },
-        nombre_ciudad: {
-            required: 'El nombre de la ciudad es obligatorio.',
-            maxlength: 'El nombre de la ciudad no puede exceder los 26 caracteres.'
-        }
-    }, function(form) {
+    Validaciones.configurarUbicacion('#formCiudad', 'ciudad', function(form) {
         $.ajax({
             url: 'app/controllers/UbicacionController.php',
             type: 'POST',
@@ -203,23 +123,7 @@ $(document).ready(function() {
         });
     });
 
-    configurarValidacionUbicacion('#formEditarCiudad', {
-        id_estado: { required: true },
-        id_municipio: { required: true },
-        nombre_ciudad: {
-            required: true,
-            nombreUbicacion: true,
-            maxlength: 26,
-            normalizer: function(value) { return $.trim(value); }
-        }
-    }, {
-        id_estado: { required: 'Seleccione un estado.' },
-        id_municipio: { required: 'Seleccione un municipio.' },
-        nombre_ciudad: {
-            required: 'El nombre de la ciudad es obligatorio.',
-            maxlength: 'El nombre de la ciudad no puede exceder los 26 caracteres.'
-        }
-    }, function(form) {
+    Validaciones.configurarUbicacion('#formEditarCiudad', 'ciudad', function(form) {
         $.ajax({
             url: 'app/controllers/UbicacionController.php',
             type: 'POST',

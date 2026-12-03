@@ -53,15 +53,25 @@ if ($tipo === 'cliente') {
 // Pintar filas
 $pdf->SetFont('Arial', '', 8);
 foreach ($datos as $f) {
+    $nombreProducto = isset($f['producto']) ? (string)$f['producto'] : '';
+    $detallesProducto = [];
+    foreach (['presentacion', 'unidad'] as $campo) {
+        $valor = trim((string)($f[$campo] ?? ''));
+        if ($valor !== '') $detallesProducto[] = $valor;
+    }
+    if ($detallesProducto) {
+        $nombreProducto .= ' (' . implode(' ', $detallesProducto) . ')';
+    }
+
     if ($tipo === 'cliente') {
         $pdf->Cell(50, 7, substr(utf8_decode($f['cliente']), 0, 25), 1);
         $pdf->Cell(20, 7, $f['factura'], 1, 0, 'C');
         $pdf->Cell(25, 7, $f['fecha'], 1, 0, 'C');
-        $pdf->Cell(70, 7, substr(utf8_decode($f['producto']), 0, 35), 1);
+        $pdf->Cell(70, 7, substr(utf8_decode($nombreProducto), 0, 35), 1);
         $pdf->Cell(50, 7, substr(utf8_decode($f['vendedor']), 0, 25), 1);
         $pdf->Cell(25, 7, '$' . $f['neto'], 1, 1, 'R');
     } elseif ($tipo === 'articulo') {
-        $pdf->Cell(60, 7, substr(utf8_decode($f['producto']), 0, 30), 1);
+        $pdf->Cell(60, 7, substr(utf8_decode($nombreProducto), 0, 30), 1);
         $pdf->Cell(20, 7, $f['factura'], 1, 0, 'C');
         $pdf->Cell(25, 7, $f['fecha'], 1, 0, 'C');
         $pdf->Cell(45, 7, substr(utf8_decode($f['vendedor']), 0, 20), 1);

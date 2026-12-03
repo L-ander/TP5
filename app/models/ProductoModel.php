@@ -44,6 +44,77 @@
 			}
 		}
 
+		public function listarServidor($draw, $start, $length, $searchValue, $orderColumn, $orderDirection) {
+			try {
+				$conexion = parent::conectar();
+				$from = " FROM producto p
+					JOIN linea_producto lp ON p.id_linea = lp.id
+					JOIN presentacion pr ON p.presentacion = pr.id
+					JOIN unidad_medida u ON p.id_medida = u.id";
+
+				$total = (int)$conexion->query("SELECT COUNT(*)" . $from)->fetchColumn();
+				$where = '';
+				$params = [];
+				if ($searchValue !== '') {
+					$where = " WHERE CAST(p.id AS CHAR) LIKE :search1
+						OR p.nombre LIKE :search2
+						OR lp.nombre LIKE :search3
+						OR pr.contenido LIKE :search4
+						OR u.medida LIKE :search5
+						OR CAST(p.precio AS CHAR) LIKE :search6";
+					for ($indice = 1; $indice <= 6; $indice++) {
+						$params[':search' . $indice] = '%' . $searchValue . '%';
+					}
+				}
+
+				$stmtFiltered = $conexion->prepare("SELECT COUNT(*)" . $from . $where);
+				foreach ($params as $clave => $valor) {
+					$stmtFiltered->bindValue($clave, $valor, PDO::PARAM_STR);
+				}
+				$stmtFiltered->execute();
+				$filtered = (int)$stmtFiltered->fetchColumn();
+
+				$columnas = [
+					0 => 'p.id',
+					1 => 'p.nombre',
+					2 => 'lp.nombre',
+					3 => 'pr.contenido',
+					4 => 'u.medida',
+					5 => 'p.precio'
+				];
+				$columna = isset($columnas[$orderColumn]) ? $columnas[$orderColumn] : 'p.id';
+				$direccion = strtoupper($orderDirection) === 'ASC' ? 'ASC' : 'DESC';
+				$sql = "SELECT p.id, p.nombre, lp.nombre AS nombre_linea,
+						pr.contenido AS nombre_presentacion, u.medida AS nombre_medida, p.precio"
+					. $from . $where . " ORDER BY " . $columna . " " . $direccion;
+
+				if ($length !== -1) {
+					$sql .= " LIMIT :length OFFSET :start";
+				}
+				$stmt = $conexion->prepare($sql);
+				foreach ($params as $clave => $valor) {
+					$stmt->bindValue($clave, $valor, PDO::PARAM_STR);
+				}
+				if ($length !== -1) {
+					$stmt->bindValue(':length', $length, PDO::PARAM_INT);
+					$stmt->bindValue(':start', $start, PDO::PARAM_INT);
+				}
+				$stmt->execute();
+
+				return [
+					'success' => true,
+					'datos' => [
+						'draw' => (int)$draw,
+						'recordsTotal' => $total,
+						'recordsFiltered' => $filtered,
+						'data' => $stmt->fetchAll(PDO::FETCH_ASSOC)
+					]
+				];
+			} catch (Exception $e) {
+				return ['success' => false, 'error' => $e->getMessage()];
+			}
+		}
+
 		public function verificarExistencia() {
 			try {
 				$sql = "SELECT id FROM producto WHERE nombre = :nombre LIMIT 1";

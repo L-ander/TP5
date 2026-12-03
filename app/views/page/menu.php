@@ -84,6 +84,7 @@ $menuConfiguracionAbierto = in_array($accionActual, array_keys($submodulosConfig
                             case 'configuracion': $icono = 'table_chart'; break;
                             case 'roles': $icono = 'lock'; break;
                             case 'configuracion_usuarios': $icono = 'person'; break;
+                            case 'manual': $icono = 'menu_book'; break;
                         }
 
                         // Formateamos el nombre del menú de la primera letra en mayúscula
@@ -93,6 +94,7 @@ $menuConfiguracionAbierto = in_array($accionActual, array_keys($submodulosConfig
                         if ($accion === 'configuracion_usuarios') $nombreModulo = 'Usuarios';
                         if ($accion === 'pedido' || $accion === 'pedidos') $nombreModulo = 'Pedidos';
                         if ($accion === 'roles') $nombreModulo = 'Permisos';
+                        if ($accion === 'manual') $nombreModulo = 'Manual de usuario';
                     ?>
                     <li>
                         <a href="<?php echo htmlspecialchars($accion, ENT_QUOTES, 'UTF-8'); ?>">

@@ -41,6 +41,39 @@
             }
         }
 
+        protected function listarServidor($data) {
+            $draw = isset($data['draw']) ? max(0, (int)$data['draw']) : 0;
+            $start = isset($data['start']) ? max(0, (int)$data['start']) : 0;
+            $length = isset($data['length']) ? (int)$data['length'] : 10;
+            $length = $length === -1 ? -1 : max(1, $length);
+            $search = isset($data['search']['value']) ? trim((string)$data['search']['value']) : '';
+            $orderColumn = isset($data['order'][0]['column']) ? (int)$data['order'][0]['column'] : 0;
+            $orderDirection = isset($data['order'][0]['dir']) && strtolower($data['order'][0]['dir']) === 'asc'
+                ? 'ASC'
+                : 'DESC';
+
+            $resultado = (new productoModel())->listarServidor(
+                $draw,
+                $start,
+                $length,
+                $search,
+                $orderColumn,
+                $orderDirection
+            );
+
+            if (!$resultado['success']) {
+                return $this->jsonResponse([
+                    'draw' => $draw,
+                    'recordsTotal' => 0,
+                    'recordsFiltered' => 0,
+                    'data' => [],
+                    'error' => 'Error al obtener los productos'
+                ], 500);
+            }
+
+            return $this->jsonResponse($resultado['datos']);
+        }
+
         // FASE 3: Alta de productos
         protected function crear($data) {
 

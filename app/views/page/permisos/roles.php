@@ -85,6 +85,6 @@
 <!-- Formularios de alta y edición de roles/permisos -->
 <?php include 'app/views/page/permisos/modal.php'; ?>
 <?php include 'app/views/page/personal/modal_tipo_personal.php'; ?>
-<script src="public/js/validaciones.js?v=2"></script>
-<script src="public/js/permisos.js?v=3"></script>
-<script src="public/js/configuracion_usuarios.js?v=2"></script>
+<script src="public/js/validaciones.js?v=6"></script>
+<script src="public/js/permisos.js?v=4"></script>
+<script src="public/js/configuracion_usuarios.js?v=3"></script>

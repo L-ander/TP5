@@ -99,7 +99,7 @@
                             <div class="form-group">
                                 <label for="cantidad">Cantidad</label>
                                 <div class="form-line">
-                                    <input type="number" class="form-control" name="cantidad" id="cantidad" min="1" max="1000000" step="1" value="1">
+                                    <input type="number" class="form-control" name="cantidad" id="cantidad" inputmode="numeric" min="1" max="999999999" step="1" maxlength="9" value="1">
                                 </div>
 
                             </div>
@@ -140,5 +140,5 @@
     </div>
 </div>
 
-<script src="public/js/validaciones.js?v=2"></script>
-<script src="public/js/pedidos.js?v=25"></script>
+<script src="public/js/validaciones.js?v=6"></script>
+<script src="public/js/pedidos.js?v=26"></script>

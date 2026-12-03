@@ -184,9 +184,8 @@ class ConfiguracionApp {
             $('#formPresentacionLinea')[0].reset();
             $('#plId').val('');
             $('#plTabla').val(tabla);
-            $('#plNombre').attr('maxlength', tabla === 'linea_producto' ? 40 : 50);
+            Validaciones.configurarNombreCatalogo('#plNombre', tabla);
             $('#grupoPlSubcategoria').toggle(tabla === 'linea_producto');
-            $('#plSubcategoriaSelect').prop('required', tabla === 'linea_producto');
             $('#tituloPresentacionLinea').text(
                 'Nuevo ' + (tabla === 'linea_producto' ? 'Línea de Producto' : 'Presentación')
             );
@@ -197,8 +196,8 @@ class ConfiguracionApp {
         $('#formConfiguracion')[0].reset();
         $('#configId').val('');
         $('#configTabla').val(tabla);
+        Validaciones.configurarNombreCatalogo('#configNombre', tabla);
         $('#grupoCategoria').toggle(tabla === 'subcategoria');
-        $('#id_categoria').prop('required', tabla === 'subcategoria');
         $('#tituloConfiguracion').text(
             'Nuevo ' + (tabla === 'unidad_medida' ? 'unidad de medida' : tabla)
         );
@@ -262,13 +261,21 @@ class ConfiguracionApp {
             linea_producto: 'guardarLinea'
         };
 
-        if (!acciones[tabla] || !datos.nombre ||
-            (tabla === 'subcategoria' && !datos.id_categoria) ||
-            (tabla === 'linea_producto' && !datos.id_subcategoria)) {
+        if (!acciones[tabla]) {
             Swal.fire({
                 icon: 'warning',
                 title: 'Campos incompletos',
                 text: 'Complete todos los campos solicitados.'
+            });
+            return;
+        }
+
+        const validacion = Validaciones.validarCatalogo(tabla, datos);
+        if (!validacion.valido) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campos incompletos',
+                text: validacion.mensaje
             });
             return;
         }

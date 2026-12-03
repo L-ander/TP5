@@ -6,35 +6,8 @@ $(document).ready(function () {
     cargarSubategorias();
     listarC();
 
-    configurarValidacionSubcategoria('#formularioPresentacion', {
-        id_subcategoria: { required: true },
-        nombre: {
-            required: true,
-            maxlength: 40,
-            normalizer: function (value) { return $.trim(value); }
-        }
-    }, {
-        id_subcategoria: { required: 'Seleccione una subcategoría.' },
-        nombre: {
-            required: 'El nombre de la línea es obligatorio.',
-            maxlength: 'El nombre no puede exceder los 40 caracteres.'
-        }
-    }, crearC);
-
-    configurarValidacionSubcategoria('#formEditarSubcategoria', {
-        id_subcategoria: { required: true },
-        nombre: {
-            required: true,
-            maxlength: 40,
-            normalizer: function (value) { return $.trim(value); }
-        }
-    }, {
-        id_subcategoria: { required: 'Seleccione una subcategoría.' },
-        nombre: {
-            required: 'El nombre de la línea es obligatorio.',
-            maxlength: 'El nombre no puede exceder los 40 caracteres.'
-        }
-    }, editarC);
+    Validaciones.configurarLineaProducto('#formularioPresentacion', crearC);
+    Validaciones.configurarLineaProducto('#formEditarSubcategoria', editarC);
 
     $('#guardarPresentacion').on('click', function () {
         $('#formularioPresentacion').trigger('submit');
@@ -54,37 +27,6 @@ $(document).ready(function () {
         $formulario.find('.form-line').css('border-bottom', '');
     });
 });
-
-// FASE 1: Validación de los formularios
-function configurarValidacionSubcategoria(selector, rules, messages, submitHandler) {
-    $(selector).validate({
-        rules: rules,
-        messages: messages,
-        errorElement: 'small',
-        errorClass: 'txt-error',
-        highlight: function (element) {
-            $(element).closest('.form-line').css('border-bottom', '2px solid #F44336');
-        },
-        unhighlight: function (element) {
-            $(element).closest('.form-line').css('border-bottom', '2px solid #4CAF50');
-        },
-        errorPlacement: function (error, element) {
-            error.css({
-                color: '#F44336',
-                display: 'block',
-                marginTop: '5px'
-            });
-            var $linea = element.closest('.form-line');
-            error.insertAfter($linea.length ? $linea : element);
-        },
-        invalidHandler: function () {
-            mostrarErrorSubcategoria('Completa los campos solicitados.');
-        },
-        submitHandler: function () {
-            submitHandler();
-        }
-    });
-}
 
 // FASE 2: Listado de líneas de producto
 function listarC() {

@@ -20,7 +20,7 @@ $(document).ready(function(){
 		searching: true,
 		ordering: true,
 		info: true,
-		lengthMenu: [5, 10, 20, 30],
+		lengthMenu: [10, 25, 50, 100],
 		autoWidth: false,
 		createdRow: function(row) {
 			var etiquetas = [
@@ -53,108 +53,8 @@ $(document).ready(function(){
 	listar();
 	cargarCiudades();
 
-	if (!$.validator.methods.clienteNombre) {
-		$.validator.addMethod('clienteNombre', function(value, element) {
-			return this.optional(element) || Validaciones.expresiones.nombreCliente.test($.trim(value));
-		}, 'Use solo letras y espacios.');
-	}
-
-	function validacionCliente(selector, esEdicion) {
-		$(selector).validate({
-			rules: {
-				cedula: {
-					required: true,
-					digits: true,
-					minlength: 5,
-					maxlength: 20,
-					remote: {
-						url: 'app/controllers/ClienteController.php',
-						type: 'POST',
-						data: {
-							action: function() { return 'validarCedula'; },
-							id: function() { return $(selector).find('#idEditar').val() || 0; }
-						},
-						dataFilter: function(response) {
-							return JSON.parse(response).success ? 'true' : 'false';
-						}
-					}
-				},
-				nombre: {
-					required: true,
-					clienteNombre: true,
-					maxlength: 50,
-					normalizer: function(value) { return $.trim(value); }
-				},
-				apellido: {
-					required: true,
-					clienteNombre: true,
-					maxlength: 50,
-					normalizer: function(value) { return $.trim(value); }
-				},
-				sexo: { required: true },
-				id_ciudad: { required: true },
-				direccion: {
-					required: true,
-					maxlength: 100,
-					normalizer: function(value) { return $.trim(value); }
-				}
-			},
-			messages: {
-				cedula: {
-					required: 'La cédula es obligatoria.',
-					digits: 'La cédula solo debe contener números.',
-					minlength: 'La cédula debe contener entre 5 y 20 números.',
-					maxlength: 'La cédula debe contener entre 5 y 20 números.',
-					remote: 'La cédula ya está registrada.'
-				},
-				nombre: {
-					required: 'El nombre es obligatorio.',
-					maxlength: 'El nombre no debe exceder 50 caracteres.',
-					clienteNombre: 'El nombre solo debe contener letras y espacios.'
-				},
-				apellido: {
-					required: 'El apellido es obligatorio.',
-					maxlength: 'El apellido no debe exceder 50 caracteres.',
-					clienteNombre: 'El apellido solo debe contener letras y espacios.'
-				},
-				sexo: { required: 'Selecciona el sexo.' },
-				id_ciudad: { required: 'Selecciona una ciudad.' },
-				direccion: {
-					required: 'La dirección es obligatoria.',
-					maxlength: 'La dirección no debe exceder los 100 caracteres.'
-				}
-			},
-			errorElement: 'small',
-			errorClass: 'txt-error',
-			highlight: function(element) {
-				$(element).removeClass('cliente-input-success').addClass('cliente-input-error');
-				$(element).closest('.form-line').css('border-bottom', '2px solid #F44336');
-			},
-			unhighlight: function(element) {
-				$(element).removeClass('cliente-input-error').addClass('cliente-input-success');
-				$(element).closest('.form-line').css('border-bottom', '2px solid #4CAF50');
-			},
-			errorPlacement: function(error, element) {
-				error.css({
-					color: '#F44336',
-					display: 'block',
-					marginTop: '5px'
-				});
-				var $linea = element.closest('.form-line');
-				error.insertAfter($linea.length ? $linea : element);
-			},
-			invalidHandler: function() {
-				toast('error', 'Completa los campos solicitados.');
-			},
-			submitHandler: function() {
-				if (esEdicion) editar();
-				else crear();
-			}
-		});
-	}
-
-	validacionCliente('#formulario', false);
-	validacionCliente('#formularioEditar', true);
+	Validaciones.configurarCliente('#formulario', false, crear);
+	Validaciones.configurarCliente('#formularioEditar', true, editar);
 
 	$('#guardar').on('click', function() {
 		$('#formulario').trigger('submit');
@@ -173,7 +73,7 @@ $(document).ready(function(){
 	});
 
 	$('#cedula, #cedulaEditar').on('input', function() {
-		this.value = this.value.replace(Validaciones.expresiones.noDigitosGlobal, '').slice(0, 20);
+		this.value = Validaciones.normalizarCedulaCliente(this.value);
 	});
 
 	$('#id_ciudad').change(function() {

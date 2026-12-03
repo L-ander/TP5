@@ -39,14 +39,14 @@
                                         <div class="form-group">
                                             <label for="username">Usuario (Username)</label>
                                             <div class="form-line">
-                                                <input type="text" class="form-control" name="username" id="username" autocomplete="off" maxlength="15" required>
+                                                <input type="text" class="form-control" name="username" id="username" autocomplete="off">
                                             </div>
                                             <span class="error-msg" id="error-username">Debe tener entre 4 y 15 caracteres (sin espacios)</span>
                                         </div>
                                         <div class="form-group">
                                             <label for="password_usuario">Contraseña</label>
                                             <div class="form-line" style="display: flex; align-items: center;">
-                                                <input type="password" class="form-control" name="password" id="password_usuario" autocomplete="off" maxlength="16" required>
+                                                <input type="password" class="form-control" name="password" id="password_usuario" autocomplete="off">
                                             </div>
                                             <div style="margin-top: 5px;">
                                                 <input type="checkbox" id="mostrar_clave_crear" class="chk-col-teal">
@@ -141,14 +141,14 @@
                     <div class="form-group">
                         <label for="edit_username">Username</label>
                         <div class="form-line">
-                            <input type="text" class="form-control" id="edit_username" maxlength="15" required>
+                            <input type="text" class="form-control" id="edit_username">
                         </div>
                         <span class="error-msg" id="error-edit_username">Debe tener entre 4 y 15 caracteres (sin espacios)</span>
                     </div>
                     <div class="form-group">
                         <label for="edit_password">Nueva Contraseña</label>
                         <div class="form-line" style="display: flex; align-items: center;">
-                            <input type="password" class="form-control" id="edit_password" maxlength="16" required>
+                            <input type="password" class="form-control" id="edit_password">
                         </div>
                         <div style="margin-top: 5px;">
                             <input type="checkbox" id="mostrar_clave_editar" class="chk-col-teal">
@@ -180,5 +180,5 @@
 
 <?php include 'app/views/page/personal/modal_tipo_personal.php'; ?>
 
-<script src="public/js/validaciones.js?v=2"></script>
-<script src="public/js/configuracion_usuarios.js?v=2"></script>
+<script src="public/js/validaciones.js?v=6"></script>
+<script src="public/js/configuracion_usuarios.js?v=3"></script>

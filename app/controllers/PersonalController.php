@@ -53,6 +53,41 @@ class PersonalController extends BaseController {
         return $this->jsonResponse(['success' => false, 'message' => 'Error al obtener la información']);
     }
 
+    protected function listarServidor($datos) {
+        $draw = isset($datos['draw']) ? max(0, (int)$datos['draw']) : 0;
+        $start = isset($datos['start']) ? max(0, (int)$datos['start']) : 0;
+        $length = isset($datos['length']) ? (int)$datos['length'] : 10;
+        $length = $length === -1 ? -1 : max(1, $length);
+        $search = isset($datos['search']['value']) ? trim((string)$datos['search']['value']) : '';
+        $orderColumn = isset($datos['order'][0]['column']) ? (int)$datos['order'][0]['column'] : 1;
+        $orderDirection = isset($datos['order'][0]['dir']) && strtolower($datos['order'][0]['dir']) === 'desc'
+            ? 'DESC'
+            : 'ASC';
+        $staffOnly = isset($datos['staff']) && (string)$datos['staff'] === '1';
+
+        $resultado = (new PersonalModel())->listarServidor(
+            $draw,
+            $start,
+            $length,
+            $search,
+            $orderColumn,
+            $orderDirection,
+            $staffOnly
+        );
+
+        if (!$resultado['success']) {
+            return $this->jsonResponse([
+                'draw' => $draw,
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+                'error' => 'Error al obtener la información del personal'
+            ], 500);
+        }
+
+        return $this->jsonResponse($resultado['datos']);
+    }
+
     protected function crear($datos) {
         $modelo = new PersonalModel();
         

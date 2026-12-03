@@ -1,7 +1,6 @@
 var pedidos = [];
 var productosDisponibles = [];
 var detallePedido = [];
-var cantidadMaxima = 1000000;
 var miTabla;
 
 $(function() {
@@ -61,7 +60,7 @@ $(function() {
             }
         ],
         order: [[0, 'desc']],
-        lengthMenu: [5, 25, 50, 100],
+        lengthMenu: [10, 25, 50, 100],
         language: {
             emptyTable: 'No hay pedidos registrados.',
             info: 'Mostrando _START_ a _END_ de _TOTAL_ pedidos',
@@ -138,12 +137,6 @@ function mostrarToastErrorPedido(mensaje) {
 function mostrarErrorAjax(xhr, mensaje) {
     var respuesta = xhr.responseJSON || {};
     mostrarToastErrorPedido(respuesta.message || mensaje);
-}
-
-function mostrarErrorValidacionPedido(campo, mensaje) {
-    var error = {};
-    error[campo] = mensaje;
-    $('#formPedido').validate().showErrors(error);
 }
 
 function cargarClientes() {
@@ -234,7 +227,7 @@ function listarPedidos() {
 function nuevoPedido() {
     $('#formPedido')[0].reset();
     $('#formPedido').validate().resetForm();
-    $('#id_producto').rules('add', { required: true });
+    Validaciones.configurarProductoPedidoRequerido(true);
     $('#id_pedido').val('');
     $('#id_estatus').val('1');
     var hoy = new Date();
@@ -264,7 +257,7 @@ function editarPedido(id) {
 
     $('#formPedido')[0].reset();
     $('#formPedido').validate().resetForm();
-    $('#id_producto').rules('remove', 'required');
+    Validaciones.configurarProductoPedidoRequerido(false);
     $('#id_pedido').val(pedido.id);
     $('#id_cliente').val(pedido.id_cliente);
     $('#id_vendedor').val(pedido.id_vendedor);
@@ -323,7 +316,7 @@ function agregarItem() {
     });
 
     if (!producto) {
-        mostrarErrorValidacionPedido('id_producto', 'Selecciona un producto válido.');
+        Validaciones.mostrarErrorPedido('id_producto', Validaciones.mensajes.pedido.productoInvalido);
         return;
     }
 
@@ -339,7 +332,7 @@ function agregarItem() {
     };
 
     if (!sumarProductoDetalle(productoDetalle)) {
-        mostrarErrorValidacionPedido('cantidad', 'La cantidad total del producto no puede superar ' + cantidadMaxima + '.');
+        Validaciones.mostrarErrorPedido('cantidad', Validaciones.mensajes.pedido.cantidadAcumulada);
         return;
     }
 
@@ -349,9 +342,7 @@ function agregarItem() {
 }
 
 function sumarProductoDetalle(producto) {
-    if (!Number.isSafeInteger(producto.cantidad) ||
-        producto.cantidad <= 0 ||
-        producto.cantidad > cantidadMaxima) {
+    if (!Validaciones.validarCantidadPedido(producto.cantidad)) {
         return false;
     }
 
@@ -365,7 +356,7 @@ function sumarProductoDetalle(producto) {
     }
 
     var cantidadTotal = existente.cantidad + producto.cantidad;
-    if (!Number.isSafeInteger(cantidadTotal) || cantidadTotal > cantidadMaxima) {
+    if (!Validaciones.validarCantidadTotalPedido(existente.cantidad, producto.cantidad)) {
         return false;
     }
 
@@ -530,12 +521,9 @@ function confirmarCambioEstatusPedido(id, detalle) {
             var estatus = document.getElementById('estatusPedido').value;
             var fechaEntrega = document.getElementById('fechaEntregaPedido').value;
 
-            if (!estatus) {
-                Swal.showValidationMessage('Selecciona el nuevo estatus del pedido.');
-                return false;
-            }
-            if (estatus === '2' && !fechaEntrega) {
-                Swal.showValidationMessage('Selecciona la fecha de entrega.');
+            var errorValidacion = Validaciones.validarCambioEstatusPedido(estatus, fechaEntrega);
+            if (errorValidacion) {
+                Swal.showValidationMessage(errorValidacion);
                 return false;
             }
 
@@ -613,14 +601,7 @@ function visualizarPedido(id) {
 }
 
 function formatearFechaPedido(fecha) {
-    if (!fecha) {
-        return 'No registrada';
-    }
-
-    var coincidencia = Validaciones.expresiones.fechaIso.exec(String(fecha));
-    return coincidencia
-        ? coincidencia[3] + '/' + coincidencia[2] + '/' + coincidencia[1]
-        : String(fecha);
+    return Validaciones.formatearFechaIso(fecha);
 }
 
 function construirTablaDetallePedido(detalle, total) {

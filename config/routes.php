@@ -94,6 +94,11 @@ return [
         'menu'  => true,
         'roles' => $rolesDe('reportes')
     ],
+    'manual' => [
+        'vista' => 'manual.html',
+        'menu'  => true,
+        'roles' => ['*']
+    ],
     
 
 

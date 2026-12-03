@@ -67,36 +67,22 @@ class OrdenesApp {
 
     validarCampo(campo, mostrarError) {
         const valor = $('#' + campo).val();
-        const mensajes = {
-            id_cliente: 'Selecciona el cliente de la orden.',
-            id_vendedor: 'Selecciona el vendedor responsable de la orden.',
-            fecha: 'Selecciona la fecha de la orden.',
-            id_estatus: 'Selecciona el estatus de la orden.'
-        };
-        const esValido = typeof valor === 'string' && valor.trim() !== '';
+        const esValido = Validaciones.validarOrden(campo, valor);
 
         if (esValido) {
             this.limpiarErrorCampo(campo);
         } else if (mostrarError) {
-            this.mostrarErrorCampo(campo, mensajes[campo]);
+            this.mostrarErrorCampo(campo, Validaciones.mensajes.orden[campo]);
         }
 
         return esValido;
     }
 
     validarFormulario() {
-        const campos = ['id_cliente', 'id_vendedor', 'fecha'];
-        if (this.accionActual === 'editar') campos.push('id_estatus');
-
         const faltantes = [];
-        campos.forEach((campo) => {
+        Validaciones.camposOrden(this.accionActual === 'editar').forEach((campo) => {
             if (!this.validarCampo(campo, true)) {
-                faltantes.push({
-                    id_cliente: 'Cliente',
-                    id_vendedor: 'Vendedor',
-                    fecha: 'Fecha',
-                    id_estatus: 'Estatus'
-                }[campo]);
+                faltantes.push(Validaciones.etiquetaOrden(campo));
             }
         });
 
@@ -233,10 +219,7 @@ class OrdenesApp {
     }
 
     formatearDinero(valor) {
-        if (valor === null || valor === undefined || valor === '') return '$0';
-        return '$' + String(valor)
-            .replace(Validaciones.expresiones.cerosDecimalesFinales, '$1')
-            .replace(Validaciones.expresiones.puntoFinal, '');
+        return Validaciones.formatearDecimal(valor);
     }
 
     escapeHtml(valor) {

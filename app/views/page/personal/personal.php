@@ -77,5 +77,5 @@
 </section>
 
 <?php include 'app/views/page/personal/modales.php'; ?>
-<script src="public/js/validaciones.js?v=2"></script>
-<script src="public/js/personal.js?v=2"></script>
+<script src="public/js/validaciones.js?v=6"></script>
+<script src="public/js/personal.js?v=3"></script>

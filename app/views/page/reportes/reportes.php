@@ -70,4 +70,4 @@
     </div>
 </section>
 
-<script src="public/js/reportes.js"></script>
+<script src="public/js/reportes.js?v=3"></script>

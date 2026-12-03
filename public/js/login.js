@@ -38,12 +38,11 @@ $(document).ready(function () {
         const usuario = $.trim($usuario.val());
         limpiarError();
 
-        if (!usuario) {
-            mostrarError('Escribe tu usuario para continuar.', 'usuario');
-            return;
-        }
-        if (!Validaciones.username(usuario)) {
-            mostrarError('El usuario debe tener entre 4 y 15 caracteres.', 'usuario');
+        if (!Validaciones.validarLoginUsuario(usuario)) {
+            const mensaje = Validaciones.esTextoNoVacio(usuario)
+                ? Validaciones.mensajes.login.usuarioInvalido
+                : Validaciones.mensajes.login.usuarioVacio;
+            mostrarError(mensaje, 'usuario');
             return;
         }
 
@@ -81,8 +80,8 @@ $(document).ready(function () {
         const password = $password.val();
         limpiarError();
 
-        if (!password) {
-            mostrarError('Escribe tu contraseña para continuar.', 'password');
+        if (!Validaciones.validarLoginPassword(password)) {
+            mostrarError(Validaciones.mensajes.login.passwordVacia, 'password');
             return;
         }
 
@@ -151,10 +150,10 @@ $(document).ready(function () {
         if (valor === '') {
             $continuar.prop('disabled', true);
             if (esBlur) mostrarError('El usuario no puede estar vacío.', 'usuario', false);
-        } else if (!Validaciones.username(valor)) {
+        } else if (!Validaciones.validarLoginUsuario(valor)) {
             $continuar.prop('disabled', true);
             // Avisar sutilmente que el formato no es válido sin atrapar el foco
-            mostrarError('Debe tener entre 4 y 15 caracteres (sin espacios).', 'usuario', false);
+            mostrarError(Validaciones.mensajes.login.usuarioFormato, 'usuario', false);
         } else {
             $continuar.prop('disabled', false);
             limpiarError();

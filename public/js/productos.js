@@ -5,11 +5,53 @@ var tabla;
 $(document).ready(function() {
     // DataTable del catálogo
     tabla = $('#tabla').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: 'app/controllers/ProductoController.php',
+            type: 'POST',
+            data: function(parametros) {
+                parametros.action = 'listarServidor';
+            },
+            error: function(xhr) {
+                console.error('Error al cargar productos:', xhr.responseText);
+                mostrarErrorProducto('No se pudo cargar la lista de productos.');
+            }
+        },
+        columns: [
+            { data: 'id', render: $.fn.dataTable.render.text() },
+            { data: 'nombre', render: $.fn.dataTable.render.text() },
+            { data: 'nombre_linea', render: $.fn.dataTable.render.text() },
+            { data: 'nombre_presentacion', render: $.fn.dataTable.render.text() },
+            { data: 'nombre_medida', render: $.fn.dataTable.render.text() },
+            {
+                data: 'precio',
+                render: function(valor) {
+                    return '$' + Number(valor).toFixed(2);
+                }
+            },
+            {
+                data: null,
+                orderable: false,
+                searchable: false,
+                render: function(producto) {
+                    return '<div class="d-flex gap-2">' +
+                        '<button type="button" class="btn bg-deep-orange btn-circle waves-effect waves-circle waves-float boton-update" id="' + escaparHtmlProducto(producto.id) + '">' +
+                            '<i class="material-icons">mode_edit</i>' +
+                        '</button>' +
+                        '<button type="button" class="btn bg-red btn-circle waves-effect waves-circle waves-float boton-borrar" id="' + escaparHtmlProducto(producto.id) + '">' +
+                            '<i class="material-icons">delete</i>' +
+                        '</button>' +
+                    '</div>';
+                }
+            }
+        ],
+        order: [[0, 'desc']],
         paging: true,
         searching: true,
         ordering: true,
         info: true,
-        lengthMenu: [5, 10, 20, 30],
+        lengthMenu: [10, 25, 50, 100],
         responsive: true,
         language: {
             emptyTable: 'No hay datos disponibles en la tabla',
@@ -47,99 +89,10 @@ $(document).ready(function() {
         }
     }
 
-    $.validator.addMethod("sinEspaciosVacios", function(value, element) {
-        return this.optional(element) || Validaciones.expresiones.textoNoVacio.test(value);
-    }, "El campo no puede contener solo espacios en blanco.");
-
-    $.validator.addMethod("precioProductoValido", function(value, element) {
-        return this.optional(element) || Validaciones.expresiones.precioProducto.test(value);
-    }, "El precio debe ser mayor que 0 y tener como máximo 6 decimales.");
-
-    // Reglas compartidas por los formularios de alta y edición
-    function configurarValidacionProducto(formulario, alEnviar) {
-        formulario.validate({
-            rules: {
-                nombre: {
-                    required: true,
-                    maxlength: 40,
-                    sinEspaciosVacios: true
-                },
-                id_linea: {
-                    required: true
-                },
-                presentacion: {
-                    required: true
-                },
-                id_medida: {
-                    required: true
-                },
-                precio: {
-                    required: true,
-                    number: true,
-                    min: 0.000001,
-                    precioProductoValido: true
-                }
-            },
-            messages: {
-                nombre: {
-                    required: 'El campo nombre del producto no puede estar vacío.',
-                    maxlength: 'El nombre es demasiado largo.',
-                    sinEspaciosVacios: 'El nombre no puede contener solo espacios en blanco.'
-                },
-                id_linea: {
-                    required: 'Debe seleccionar una línea de producto.'
-                },
-                presentacion: {
-                    required: 'Debe seleccionar una presentación.'
-                },
-                id_medida: {
-                    required: 'Debe seleccionar una unidad de medida.'
-                },
-                precio: {
-                    required: 'El precio del producto no puede estar vacío.',
-                    number: 'Ingrese un número válido.',
-                    min: 'El precio debe ser mayor que 0.',
-                    precioProductoValido: 'Use un precio mayor que 0 y con máximo 6 decimales.'
-                }
-            },
-            errorElement: 'small',
-            errorClass: 'txt-error',
-            highlight: function(element) {
-                var $linea = $(element).closest('.form-line');
-                if (!$linea.length) {
-                    $linea = $(element).closest('.input-group').find('.form-line');
-                }
-                $linea.css('border-bottom', '2px solid #F44336');
-            },
-            unhighlight: function(element) {
-                var $linea = $(element).closest('.form-line');
-                if (!$linea.length) {
-                    $linea = $(element).closest('.input-group').find('.form-line');
-                }
-                $linea.css('border-bottom', '2px solid #4CAF50');
-            },
-            errorPlacement: function(error, element) {
-                error.css({
-                    color: '#F44336',
-                    display: 'block',
-                    marginTop: '5px'
-                });
-                var $linea = element.closest('.form-line');
-                if (!$linea.length) {
-                    $linea = element.closest('.input-group').find('.form-line');
-                }
-                error.insertAfter($linea);
-            },
-            submitHandler: function() {
-                alEnviar();
-            }
-        });
-    }
-
     var formularioProducto = $('#formulario');
     var formularioEditarProducto = $('#modalEditarProducto form');
-    configurarValidacionProducto(formularioProducto, crear);
-    configurarValidacionProducto(formularioEditarProducto, editar);
+    Validaciones.configurarProducto(formularioProducto, crear);
+    Validaciones.configurarProducto(formularioEditarProducto, editar);
 
 
     // Limpia los errores al cerrar cualquiera de los formularios
@@ -235,48 +188,13 @@ function cargarMedidas() {
 
 // FASE 3: Consulta y visualización del listado
 function listar() {
-    $.ajax({
-        url: 'app/controllers/ProductoController.php',
-        type: 'POST',
-        data: { action: 'listar' },
-        dataType: 'json'
-    })
-    .done(function(data) {
-        if (data.success) {
-            tabla.clear();
-            $.each(data.data.datos, function(index, val) {
-                var botones = '<div class="d-flex gap-2">' +
-                    '<button type="button" class="btn bg-deep-orange btn-circle waves-effect waves-circle waves-float boton-update" id="' + val.id + '">' +
-                        '<i class="material-icons">mode_edit</i>' +
-                    '</button>' +
-                    '<button type="button" class="btn bg-red btn-circle waves-effect waves-circle waves-float boton-borrar" id="' + val.id + '">' +
-                        '<i class="material-icons">delete</i>' +
-                    '</button>' +
-                '</div>';
-                tabla.row.add([
-                    val.id,
-                    val.nombre,
-                    val.nombre_linea,
-                    val.nombre_presentacion,
-                    val.nombre_medida,
-                    val.precio,
-                    botones
-                ]);
-
-            });
-            tabla.draw();
-        } else {
-            console.error('Error listar productos:', data);
-            mostrarErrorProducto(data.msj || 'No se pudo obtener la lista de productos.');
-        }
-    })
-    .fail(function(jqXHR, textStatus, errorThrown) {
-        console.error('AJAX error listar:', textStatus, errorThrown);
-        mostrarErrorProducto(obtenerMensajeErrorSolicitudProducto(jqXHR, 'No se pudo cargar la lista de productos.'));
-    });
+    tabla.ajax.reload();
 }
 
 // FASE 4: Mensajes del módulo
+function escaparHtmlProducto(valor) {
+    return $('<div>').text(valor == null ? '' : String(valor)).html();
+}
 
 function mostrarExitoProducto(mensaje) {
     $.toast({

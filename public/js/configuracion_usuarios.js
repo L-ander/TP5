@@ -61,6 +61,7 @@ $(document).ready(function () {
     // Estados de validación
     const estadoUsuario = { personal: false, username: false, password: false, rol: false };
     const estadoEditUsuario = { username: true, password: true, rol: true };
+    Validaciones.configurarCamposUsuario();
 
     // Inicialización al cargar la página
     if ($('#formUsuario').length) {
@@ -81,7 +82,7 @@ $(document).ready(function () {
 
     // Bloquear tecla Espacio en username y contraseña
     $('#username, #password_usuario, #edit_username, #edit_password').on('keydown', function (e) {
-        if (e.key === ' ' || e.code === 'Space') {
+        if (Validaciones.esTeclaEspacio(e)) {
             e.preventDefault();
         }
     });
@@ -108,30 +109,17 @@ $(document).ready(function () {
 
     // Motor de validación visual
     function validarCampoUsuario(campoObj, evento, isEdit) {
-        let id = campoObj.attr('id');
-        let valor = campoObj.val() || '';
+        const id = campoObj.attr('id');
+        const validacion = Validaciones.validarCampoUsuario(id, campoObj.val());
+        const valor = validacion.valor;
         let esValido = false;
 
-        // Si el usuario pega espacios en username o password, eliminarlos
-        if (id === 'username' || id === 'edit_username' || id === 'password_usuario' || id === 'edit_password') {
-            const sinEspacios = valor.replace(Validaciones.expresiones.espaciosGlobales, '');
-            if (valor !== sinEspacios) {
-                campoObj.val(sinEspacios);
-                valor = sinEspacios;
-            }
-        }
+        if (campoObj.val() !== valor) campoObj.val(valor);
 
         if (valor === '') {
             if (!campoObj.data('tocado')) return;
-            esValido = false;
         } else {
-            if (id === 'username' || id === 'edit_username') {
-                esValido = Validaciones.username(valor);
-            } else if (id === 'password_usuario' || id === 'edit_password') {
-                esValido = Validaciones.passwordConfiguracion(valor);
-            } else if (id === 'usuario_id_personal' || id === 'usuario_cod_rol' || id === 'edit_usuario_cod_rol') {
-                esValido = true;
-            }
+            esValido = validacion.valido;
         }
 
         let errorSpan = campoObj.closest('.form-group').find('.error-msg');
@@ -155,9 +143,9 @@ $(document).ready(function () {
         }
 
         if (isEdit) {
-            $('#btnActualizarUsuario').prop('disabled', !Object.values(estadoEditUsuario).every(v => v));
+            $('#btnActualizarUsuario').prop('disabled', !Validaciones.formularioCompleto(estadoEditUsuario));
         } else {
-            $('#btnGuardarUsuario').prop('disabled', !Object.values(estadoUsuario).every(v => v));
+            $('#btnGuardarUsuario').prop('disabled', !Validaciones.formularioCompleto(estadoUsuario));
         }
     }
 
@@ -235,7 +223,7 @@ $(document).ready(function () {
     }
 
     function guardarUsuario() {
-        if (!Object.values(estadoUsuario).every(v => v)) return;
+        if (!Validaciones.formularioCompleto(estadoUsuario)) return;
 
         const datos = {
             action: 'crear_usuario',
@@ -283,7 +271,7 @@ $(document).ready(function () {
     }
 
     function actualizarUsuario() {
-        if (!Object.values(estadoEditUsuario).every(v => v)) return;
+        if (!Validaciones.formularioCompleto(estadoEditUsuario)) return;
 
         const datos = {
             action: 'editar_usuario',
@@ -362,7 +350,7 @@ $(document).ready(function () {
         const id = $('#id_tipo_personal').val();
         const nombre = $('#nombre_tipo_personal').val().trim();
 
-        if (!nombre) {
+        if (!Validaciones.esTextoNoVacio(nombre)) {
             alertErr('El nombre del cargo es obligatorio');
             return;
         }

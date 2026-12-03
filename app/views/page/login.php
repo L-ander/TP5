@@ -66,7 +66,7 @@
     <script src="resources/library/plugins/jquery-toast-plugin/1.3.2/dist/jquery.toast.min.js"></script>
     <script src="resources/library/plugins/jquery-validation/1.19.5/jquery.validate.min.js"></script>
     <script src="resources/library/plugins/jquery-validation/1.19.5/messages_es.min.js"></script>
-    <script src="public/js/validaciones.js?v=2"></script>
-    <script src="public/js/login.js?v=6"></script>
+    <script src="public/js/validaciones.js?v=6"></script>
+    <script src="public/js/login.js?v=7"></script>
 </body>
 </html>
